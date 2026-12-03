@@ -2,6 +2,7 @@ package br.api.universum.identity.infrastructure.security.jwt;
 
 import br.api.universum.identity.application.abstractions.AccessTokenIssuer.AccessToken;
 import br.api.universum.identity.domain.model.User;
+import br.api.universum.identity.support.UserFixtures;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -34,7 +35,7 @@ class JwtAccessTokenIssuerTest {
     private JwtEncoder jwtEncoder;
 
     private User user(UUID id) {
-        return User.restore(id, "john@universum.api.br", "encoded", "John", User.DEFAULT_ROLE, 0, null);
+        return UserFixtures.user(id);
     }
 
     private JwtClaimsSet capturedClaims() {

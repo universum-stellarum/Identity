@@ -8,6 +8,7 @@ import br.api.universum.identity.application.usecases.users.response.UserRespons
 import br.api.universum.identity.domain.exception.EmailAlreadyInUseException;
 import br.api.universum.identity.domain.exception.UserNotFoundException;
 import br.api.universum.identity.domain.model.User;
+import br.api.universum.identity.support.UserFixtures;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -42,7 +43,7 @@ class UserUseCasesTest {
     @Mock private PasswordEncoder passwordEncoder;
 
     private static User existingUser() {
-        return User.restore(USER_ID, "john@universum.api.br", "encoded", "John", User.DEFAULT_ROLE, 0, null);
+        return UserFixtures.user(USER_ID);
     }
 
     private void saveReturnsArgument() {
@@ -188,7 +189,7 @@ class UserUseCasesTest {
 
         @Test
         void shouldChangeEmailAndNameButNeverRoles() {
-            User user = User.restore(USER_ID, "john@universum.api.br", "encoded", "John", "ROLE_ADMIN", 0, null);
+            User user = UserFixtures.admin(USER_ID);
             when(users.findById(USER_ID)).thenReturn(Optional.of(user));
             when(users.existsByEmail("new@universum.api.br")).thenReturn(false);
             saveReturnsArgument();

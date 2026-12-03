@@ -66,28 +66,6 @@ public class User extends BaseEntity<UUID> {
         );
     }
 
-    /**
-     * Reconstrói um usuário num estado conhecido, como viria do armazenamento.
-     */
-    public static User restore(
-            UUID id,
-            String email,
-            String encodedPassword,
-            String name,
-            String roles,
-            int failedAttempts,
-            Instant lockExpiredAt) {
-        return new User(
-                id,
-                email,
-                encodedPassword,
-                name,
-                roles,
-                failedAttempts,
-                lockExpiredAt
-        );
-    }
-
     /** {@code true} enquanto o bloqueio por excesso de tentativas de login não tiver expirado. */
     public boolean isLocked(Instant now) {
         return lockExpiredAt != null && lockExpiredAt.isAfter(now);
