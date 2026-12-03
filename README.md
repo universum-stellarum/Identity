@@ -107,8 +107,9 @@ Os valores específicos de cada ambiente vêm do Config Server (Aldebaran). A ap
 | `APP_ENV` | Perfil Spring: `dev` ou `prod` (também na máquina local) |
 | `CONFIG_SERVER_URL` | URL base do Config Server, por exemplo `http://config-server:8888` na rede do ambiente |
 
-No Config Server, as configurações do identity ficam em `identity.yaml`, a base com os valores de dev,
-e em `identity-prod.yaml`, que só sobrescreve o que muda em produção. Entre outros, elas definem:
+No Config Server, as configurações do identity ficam em `identity.yaml`, com o que é comum aos dois
+ambientes, e em `identity-dev.yaml` e `identity-prod.yaml`, com o que muda em cada um. Cada ambiente
+recebe só os próprios valores. Entre outros, elas definem:
 
 - `app.jwt.issuer` e `app.jwt.audience`: emissor e público dos tokens. Apontam para
   `spring.security.oauth2.resourceserver.jwt.issuer-uri` e `audiences`, de `application.yaml` e `application-prod.yaml`:
