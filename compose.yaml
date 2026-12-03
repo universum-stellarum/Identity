@@ -17,7 +17,7 @@ services:
       services:
         aliases:
           - identity
-      # Postgres e Redis, pelos aliases postgres e redis.
+      # Postgres e Redis, pelos aliases postgresql-18 e redis.
       database: {}
 
     read_only: true
