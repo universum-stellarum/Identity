@@ -127,13 +127,14 @@ Use `APP_ENV=dev` e `CONFIG_SERVER_URL` nas variáveis de ambiente da configura�
 Os endereços dos outros serviços (`universum.services.*.url`) já são as URIs públicas, então
 funcionam igual no servidor e na máquina.
 
-- Banco e Redis de dev ficam no Tailscale: a máquina precisa estar conectada.
+- Banco e Redis só são acessíveis pela rede Docker `database`: fora dela, a aplicação não conecta.
 - Chamadas a outros serviços passam pelo gateway e precisam de um JWT válido.
 
 ## Rede
 
 O serviço entra na rede `universum-<ambiente>` com o alias `identity`, e o alias `config-server`
-fica disponível para ele na mesma rede. Não é publicado no host. A porta interna é `8080`.
+fica disponível para ele na mesma rede. Também entra na rede `database`, onde alcança o Postgres
+e o Redis pelos aliases `postgres` e `redis`. Não é publicado no host. A porta interna é `8080`.
 
 ## Execução
 

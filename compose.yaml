@@ -17,6 +17,8 @@ services:
       services:
         aliases:
           - identity
+      # Postgres e Redis, pelos aliases postgres e redis.
+      database: {}
 
     read_only: true
 
@@ -33,3 +35,5 @@ networks:
   services:
     external: true
     name: universum-${APP_ENV}
+  database:
+    external: true
