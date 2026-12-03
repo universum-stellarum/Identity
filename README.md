@@ -134,7 +134,7 @@ funcionam igual no servidor e na máquina.
 
 O serviço entra na rede `universum-<ambiente>` com o alias `identity`, e o alias `config-server`
 fica disponível para ele na mesma rede. Também entra na rede `database`, onde alcança o Postgres
-e o Redis pelos aliases `postgres` e `redis`. Não é publicado no host. A porta interna é `8080`.
+e o Redis pelos aliases `postgresql-18` e `redis`. Não é publicado no host. A porta interna é `8080`.
 
 ## Execução
 
