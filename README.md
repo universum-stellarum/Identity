@@ -107,16 +107,18 @@ Os valores específicos de cada ambiente vêm do Config Server (Aldebaran). A ap
 | `APP_ENV` | Perfil Spring: `dev` ou `prod` (também na máquina local) |
 | `CONFIG_SERVER_URL` | URL base do Config Server, por exemplo `http://config-server:8888` na rede do ambiente |
 
-No repositório de configurações, o arquivo `identity-<perfil>.yaml` precisa definir, entre outros:
+No Config Server, as configurações do identity ficam em `identity.yaml`, a base com os valores de dev,
+e em `identity-prod.yaml`, que só sobrescreve o que muda em produção. Entre outros, elas definem:
 
-- `app.jwt.issuer`: emissor dos tokens. Deve coincidir com o `issuer-uri` configurado no gateway.
-- `app.jwt.audience`: público dos tokens. Deve coincidir com `gateway.security.jwt-audience` no gateway.
-- Conexão com PostgreSQL e Redis. Os segredos ficam criptografados no repositório de configurações.
+- `app.jwt.issuer` e `app.jwt.audience`: emissor e público dos tokens. Apontam para
+  `spring.security.oauth2.resourceserver.jwt.issuer-uri` e `audiences`, de `application.yaml` e `application-prod.yaml`:
+  os mesmos valores que o gateway e os demais serviços usam para validar os tokens.
+- Conexão com PostgreSQL e Redis. As senhas vêm de variáveis de ambiente do Config Server (`SECRET_*`).
 
 Se `app.jwt.audience` não estiver definido, a aplicação não inicia.
 
 CORS não fica aqui: é aplicado pelo gateway, que é o único ponto de entrada
-(`gateway.cors.allowed-origins` em `gateway-<perfil>.yaml`).
+(`gateway.cors.allowed-origins` em `gateway.yaml` e `gateway-prod.yaml`).
 
 ### Rodando na máquina (IntelliJ)
 
