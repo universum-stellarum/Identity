@@ -113,7 +113,7 @@ e em `identity-prod.yaml`, que só sobrescreve o que muda em produção. Entre o
 - `app.jwt.issuer` e `app.jwt.audience`: emissor e público dos tokens. Apontam para
   `spring.security.oauth2.resourceserver.jwt.issuer-uri` e `audiences`, de `application.yaml` e `application-prod.yaml`:
   os mesmos valores que o gateway e os demais serviços usam para validar os tokens.
-- Conexão com PostgreSQL e Redis. As senhas vêm de variáveis de ambiente do Config Server (`SECRET_*`).
+- Conexão com PostgreSQL e Redis. Usuários e senhas vêm de variáveis de ambiente do Config Server (`DEV_IDENTITY_*` e `PROD_IDENTITY_*`), e o Redis usa os prefixos `identity:dev:` e `identity:prod:` em vez de databases numerados.
 
 Se `app.jwt.audience` não estiver definido, a aplicação não inicia.
 
