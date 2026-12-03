@@ -12,6 +12,7 @@ import br.api.universum.identity.application.usecases.users.request.UpdateUserRe
 import br.api.universum.identity.domain.exception.InvalidRefreshTokenException;
 import br.api.universum.identity.domain.model.RefreshToken;
 import br.api.universum.identity.domain.model.User;
+import br.api.universum.identity.support.UserFixtures;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
@@ -67,8 +68,7 @@ class AuthenticationIntegrationTest {
 
     @BeforeEach
     void setUpRegistrarToken() {
-        User registrar = User.restore(UUID.randomUUID(), "registrar@universum.api.br", "unused", "Registrar",
-                User.DEFAULT_ROLE, 0, null);
+        User registrar = UserFixtures.user(UUID.randomUUID(), "registrar@universum.api.br", "Registrar");
         registrarAuthHeader = "Bearer " + accessTokens.issue(registrar).value();
     }
 

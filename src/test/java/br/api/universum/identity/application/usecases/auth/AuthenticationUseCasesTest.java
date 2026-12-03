@@ -15,6 +15,7 @@ import br.api.universum.identity.domain.exception.UserBlockedException;
 import br.api.universum.identity.domain.exception.UserNotFoundException;
 import br.api.universum.identity.domain.model.RefreshToken;
 import br.api.universum.identity.domain.model.User;
+import br.api.universum.identity.support.UserFixtures;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
@@ -72,7 +73,7 @@ class AuthenticationUseCasesTest {
         refresh = new RefreshSessionUseCase(users, refreshTokens, HASHER, sessions, clock);
         logout = new LogoutUseCase(refreshTokens, HASHER);
 
-        user = User.restore(USER_ID, EMAIL, "encoded", "John", User.DEFAULT_ROLE, 0, null);
+        user = UserFixtures.user(USER_ID);
         lenient().when(users.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
         lenient().when(refreshTokens.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
     }
@@ -172,8 +173,7 @@ class AuthenticationUseCasesTest {
 
         @Test
         void shouldRejectLockedAccountWithoutCheckingPassword() {
-            User locked = User.restore(USER_ID, EMAIL, "encoded", "John", User.DEFAULT_ROLE,
-                    User.MAX_FAILED_ATTEMPTS, NOW.plus(Duration.ofMinutes(10)));
+            User locked = UserFixtures.lockedUntil(USER_ID, NOW.plus(Duration.ofMinutes(10)));
             when(users.findByEmail(EMAIL)).thenReturn(Optional.of(locked));
             LoginRequest request = new LoginRequest(EMAIL, "secret");
 
@@ -214,8 +214,7 @@ class AuthenticationUseCasesTest {
         @Test
         void shouldRejectLockedUserButStillConsumeTheToken() {
             RefreshToken token = stored("locked-token", NOW);
-            User locked = User.restore(USER_ID, EMAIL, "encoded", "John", User.DEFAULT_ROLE,
-                    User.MAX_FAILED_ATTEMPTS, NOW.plusSeconds(60));
+            User locked = UserFixtures.lockedUntil(USER_ID, NOW.plusSeconds(60));
             when(refreshTokens.findByTokenHashForUpdate(HASHER.hash("locked-token"))).thenReturn(Optional.of(token));
             when(users.findById(USER_ID)).thenReturn(Optional.of(locked));
 
