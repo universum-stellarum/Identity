@@ -16,6 +16,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -67,9 +68,11 @@ public class UserController {
     @GetMapping
     @Operation(
             summary = "Lista os usuários",
-            description = "Retorna uma página com os usuários cadastrados. Exige autenticação JWT."
+            description = "Retorna uma página com os usuários cadastrados. Exige autenticação JWT. "
+                    + "Ordenação (sort) no formato campo,asc|desc, por name, email, createdAt ou updatedAt; "
+                    + "padrão: name,asc."
     )
-    public Page<UserResponse> listAll(@PageableDefault(size = 20) Pageable pageable) {
+    public Page<UserResponse> listAll(@ParameterObject @PageableDefault(size = 20, sort = "name") Pageable pageable) {
         return listUsers.execute(pageable);
     }
 

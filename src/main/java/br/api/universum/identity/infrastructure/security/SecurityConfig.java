@@ -19,7 +19,7 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableWebSecurity
 public class SecurityConfig {
 
-    private static final String[] PUBLIC_AUTHENTICATION_POSTS = {
+    private static final String[] PUBLIC_POSTS = {
             "/identity/api/v1/auth/login",
             "/identity/api/v1/auth/refresh",
             "/identity/api/v1/auth/logout"
@@ -27,8 +27,6 @@ public class SecurityConfig {
 
     private static final String[] PUBLIC_GETS = {
             "/.well-known/jwks.json",
-            "/health",
-            "/identity/amiworking",
             "/actuator/health",
             "/v3/api-docs/**",
             "/swagger-ui/**",
@@ -45,7 +43,7 @@ public class SecurityConfig {
     public SecurityFilterChain publicSecurityFilterChain(HttpSecurity http) {
         statelessApi(http)
                 .securityMatchers(matchers -> matchers
-                        .requestMatchers(HttpMethod.POST, PUBLIC_AUTHENTICATION_POSTS)
+                        .requestMatchers(HttpMethod.POST, PUBLIC_POSTS)
                         .requestMatchers(HttpMethod.GET, PUBLIC_GETS))
                 .authorizeHttpRequests(
                         authorize -> authorize.anyRequest().permitAll()

@@ -16,7 +16,7 @@ public class OpenApiConfig {
         final String securitySchemeName = "bearerAuth";
         return new OpenAPI()
                 .info(new Info()
-                        .title("Universum Stellarum Identity API")
+                        .title("Antares [Identity API]")
                         .version("v1.0.0")
                         .description("Serviço de autenticação e identidade dos usuários"))
                 .addSecurityItem(new SecurityRequirement().addList(securitySchemeName))

@@ -3,12 +3,15 @@ package br.api.universum.identity.infrastructure.web;
 import br.api.universum.identity.domain.exception.BusinessException;
 import br.api.universum.identity.domain.exception.ConflictException;
 import br.api.universum.identity.domain.exception.ResourceNotFoundException;
+import br.api.universum.identity.domain.model.User;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.core.MethodParameter;
+import org.springframework.data.core.PropertyReferenceException;
+import org.springframework.data.core.TypeInformation;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -19,6 +22,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
+import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -94,6 +98,17 @@ class GlobalExceptionHandlerTest {
 
         assertThat(problem.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST.value());
         assertThat(problem.getDetail()).isEqualTo("Parameter 'id' has an invalid value.");
+    }
+
+    @Test
+    void shouldMapUnknownPropertyToBadRequestNamingTheProperty() {
+        PropertyReferenceException ex = new PropertyReferenceException(
+                "string", TypeInformation.of(User.class), List.of());
+
+        ProblemDetail problem = handler.handleUnknownProperty(ex);
+
+        assertThat(problem.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST.value());
+        assertThat(problem.getDetail()).isEqualTo("Unknown property 'string'.");
     }
 
     @Test

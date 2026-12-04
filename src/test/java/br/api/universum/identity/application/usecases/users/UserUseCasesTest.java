@@ -5,6 +5,7 @@ import br.api.universum.identity.application.usecases.users.request.RegisterUser
 import br.api.universum.identity.application.usecases.users.request.UpdateProfileRequest;
 import br.api.universum.identity.application.usecases.users.request.UpdateUserRequest;
 import br.api.universum.identity.application.usecases.users.response.UserResponse;
+import br.api.universum.identity.domain.exception.BusinessException;
 import br.api.universum.identity.domain.exception.EmailAlreadyInUseException;
 import br.api.universum.identity.domain.exception.UserNotFoundException;
 import br.api.universum.identity.domain.model.User;
@@ -20,6 +21,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.List;
@@ -122,6 +124,26 @@ class UserUseCasesTest {
             assertThat(page.getContent()).extracting(UserResponse::email)
                     .containsExactly("john@universum.api.br", "mary@universum.api.br");
             assertThat(page.getTotalElements()).isEqualTo(2);
+        }
+
+        @Test
+        void shouldAcceptSortByAllowedFields() {
+            Pageable pageable = PageRequest.of(0, 20, Sort.by("name").and(Sort.by(Sort.Direction.DESC, "createdAt")));
+            when(users.findAll(pageable)).thenReturn(Page.empty(pageable));
+
+            assertThat(new ListUsersUseCase(users).execute(pageable)).isEmpty();
+        }
+
+        @Test
+        void shouldRejectSortByUnknownOrSensitiveFieldWithoutQuerying() {
+            for (String field : List.of("string", "password", "failedAttempts")) {
+                Pageable pageable = PageRequest.of(0, 20, Sort.by(field));
+
+                assertThatThrownBy(() -> new ListUsersUseCase(users).execute(pageable))
+                        .isInstanceOf(BusinessException.class)
+                        .hasMessageContaining("'%s'".formatted(field));
+            }
+            verify(users, never()).findAll(any(Pageable.class));
         }
     }
 
