@@ -6,6 +6,7 @@ import br.api.universum.identity.domain.exception.ResourceNotFoundException;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.core.PropertyReferenceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -76,6 +77,15 @@ public class GlobalExceptionHandler {
         return ProblemDetail.forStatusAndDetail(
                 HttpStatus.BAD_REQUEST,
                 "Parameter '%s' has an invalid value.".formatted(ex.getName())
+        );
+    }
+
+    @ExceptionHandler(PropertyReferenceException.class)
+    public ProblemDetail handleUnknownProperty(PropertyReferenceException ex) {
+        log.warn("[EXCEPTION] Unknown property '{}' in sort or query", ex.getPropertyName());
+        return ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                "Unknown property '%s'.".formatted(ex.getPropertyName())
         );
     }
 
