@@ -8,7 +8,6 @@ import br.api.universum.identity.domain.exception.BusinessException;
 import br.api.universum.identity.domain.exception.InvalidCredentialsException;
 import br.api.universum.identity.domain.exception.UserBlockedException;
 import br.api.universum.identity.domain.model.User;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -33,11 +32,13 @@ public class LoginUseCase {
     private final SessionIssuer sessions;
     private final Clock clock;
 
-    public LoginUseCase(UserRepository users,
-                        RefreshTokenRepository refreshTokens,
-                        PasswordEncoder passwordEncoder,
-                        SessionIssuer sessions,
-                        Clock clock) {
+    public LoginUseCase(
+            UserRepository users,
+            RefreshTokenRepository refreshTokens,
+            PasswordEncoder passwordEncoder,
+            SessionIssuer sessions,
+            Clock clock
+    ) {
         this.users = users;
         this.refreshTokens = refreshTokens;
         this.passwordEncoder = passwordEncoder;

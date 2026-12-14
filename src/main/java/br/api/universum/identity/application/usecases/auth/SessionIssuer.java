@@ -8,7 +8,6 @@ import br.api.universum.identity.application.abstractions.TokenHasher;
 import br.api.universum.identity.application.usecases.auth.response.TokenResponse;
 import br.api.universum.identity.domain.model.RefreshToken;
 import br.api.universum.identity.domain.model.User;
-
 import org.springframework.stereotype.Component;
 
 import java.time.Clock;
@@ -29,11 +28,13 @@ class SessionIssuer {
     private final RefreshTokenRepository refreshTokens;
     private final Clock clock;
 
-    SessionIssuer(AccessTokenIssuer accessTokens,
-                  RefreshTokenGenerator refreshTokenGenerator,
-                  TokenHasher tokenHasher,
-                  RefreshTokenRepository refreshTokens,
-                  Clock clock) {
+    SessionIssuer(
+            AccessTokenIssuer accessTokens,
+            RefreshTokenGenerator refreshTokenGenerator,
+            TokenHasher tokenHasher,
+            RefreshTokenRepository refreshTokens,
+            Clock clock
+    ) {
         this.accessTokens = accessTokens;
         this.refreshTokenGenerator = refreshTokenGenerator;
         this.tokenHasher = tokenHasher;

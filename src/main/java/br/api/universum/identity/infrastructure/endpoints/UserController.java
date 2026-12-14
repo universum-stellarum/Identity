@@ -11,7 +11,6 @@ import br.api.universum.identity.application.usecases.users.request.UpdateProfil
 import br.api.universum.identity.application.usecases.users.request.UpdateUserRequest;
 import br.api.universum.identity.application.usecases.users.response.UserResponse;
 import br.api.universum.identity.infrastructure.web.CurrentUserId;
-
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -44,12 +43,14 @@ public class UserController {
     private final UpdateProfileUseCase updateProfile;
     private final DeleteUserUseCase deleteUser;
 
-    public UserController(RegisterUserUseCase registerUser,
-                          GetUserUseCase getUser,
-                          ListUsersUseCase listUsers,
-                          UpdateUserUseCase updateUser,
-                          UpdateProfileUseCase updateProfile,
-                          DeleteUserUseCase deleteUser) {
+    public UserController(
+            RegisterUserUseCase registerUser,
+            GetUserUseCase getUser,
+            ListUsersUseCase listUsers,
+            UpdateUserUseCase updateUser,
+            UpdateProfileUseCase updateProfile,
+            DeleteUserUseCase deleteUser
+    ) {
         this.registerUser = registerUser;
         this.getUser = getUser;
         this.listUsers = listUsers;

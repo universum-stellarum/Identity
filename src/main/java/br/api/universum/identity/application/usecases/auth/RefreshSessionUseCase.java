@@ -11,7 +11,6 @@ import br.api.universum.identity.domain.exception.UserBlockedException;
 import br.api.universum.identity.domain.exception.UserNotFoundException;
 import br.api.universum.identity.domain.model.RefreshToken;
 import br.api.universum.identity.domain.model.User;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -35,11 +34,13 @@ public class RefreshSessionUseCase {
     private final SessionIssuer sessions;
     private final Clock clock;
 
-    public RefreshSessionUseCase(UserRepository users,
-                                 RefreshTokenRepository refreshTokens,
-                                 TokenHasher tokenHasher,
-                                 SessionIssuer sessions,
-                                 Clock clock) {
+    public RefreshSessionUseCase(
+            UserRepository users,
+            RefreshTokenRepository refreshTokens,
+            TokenHasher tokenHasher,
+            SessionIssuer sessions,
+            Clock clock
+    ) {
         this.users = users;
         this.refreshTokens = refreshTokens;
         this.tokenHasher = tokenHasher;

@@ -6,13 +6,11 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import org.hibernate.annotations.UuidGenerator;
+import org.springframework.util.Assert;
 
 import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
-
-import static br.api.universum.identity.domain.model.Guard.requireNonNull;
-import static br.api.universum.identity.domain.model.Guard.requireText;
 
 /**
  * Uma sessão aberta no login. O cliente guarda o valor do token; o banco guarda só o hash.
@@ -45,7 +43,9 @@ public class RefreshToken extends BaseEntity<UUID> {
     @Column(nullable = false)
     private boolean revoked;
 
-    /** Exigido pelo JPA. */
+    /**
+     * Exigido pelo JPA.
+     */
     protected RefreshToken() {
     }
 
@@ -57,17 +57,22 @@ public class RefreshToken extends BaseEntity<UUID> {
         this.revoked = revoked;
     }
 
-    /** Cria um token novo, não revogado, que expira em {@code now + validFor}. */
+    /**
+     * Cria um token novo, não revogado, que expira em {@code now + validFor}.
+     */
     public static RefreshToken issue(
             String tokenHash,
             UUID userId,
             Instant now,
             Duration validFor
     ) {
+        Assert.hasText(tokenHash, "tokenHash is required");
+        Assert.notNull(userId, "userId is required");
+
         return new RefreshToken(
                 null,
-                requireText(tokenHash, "Token hash is required."),
-                requireNonNull(userId, "User is required."),
+                tokenHash,
+                userId,
                 now.plus(validFor),
                 false
         );
@@ -86,12 +91,16 @@ public class RefreshToken extends BaseEntity<UUID> {
         return new RefreshToken(id, tokenHash, userId, expiryDate, revoked);
     }
 
-    /** {@code true} a partir do instante de expiração, inclusive. */
+    /**
+     * {@code true} a partir do instante de expiração, inclusive.
+     */
     public boolean isExpired(Instant now) {
         return !expiryDate.isAfter(now);
     }
 
-    /** Marca o token como usado ou encerrado; ele não pode mais ser trocado por um novo par. */
+    /**
+     * Marca o token como usado ou encerrado; ele não pode mais ser trocado por um novo par.
+     */
     public void revoke() {
         this.revoked = true;
     }

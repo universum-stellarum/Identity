@@ -14,7 +14,16 @@ public record TokenResponse(
         String tokenType,
         long expiresIn
 ) {
-    public static TokenResponse bearer(String accessToken, String refreshToken, long expiresIn) {
-        return new TokenResponse(accessToken, refreshToken, "Bearer", expiresIn);
+    public static TokenResponse bearer(
+            String accessToken,
+            String refreshToken,
+            long expiresIn
+    ) {
+        return new TokenResponse(
+                accessToken,
+                refreshToken,
+                "Bearer",
+                expiresIn
+        );
     }
 }

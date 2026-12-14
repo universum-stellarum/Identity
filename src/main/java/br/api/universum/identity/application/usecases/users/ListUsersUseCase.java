@@ -36,7 +36,11 @@ public class ListUsersUseCase {
         for (Sort.Order order : sort) {
             if (!SORTABLE_FIELDS.contains(order.getProperty())) {
                 throw new BusinessException("Cannot sort users by '%s'. Allowed fields: %s."
-                        .formatted(order.getProperty(), String.join(", ", SORTABLE_FIELDS)));
+                        .formatted(
+                                order.getProperty(),
+                                String.join(", ", SORTABLE_FIELDS)
+                        )
+                );
             }
         }
     }

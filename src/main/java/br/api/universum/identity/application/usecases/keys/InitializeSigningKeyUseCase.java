@@ -4,7 +4,6 @@ import br.api.universum.identity.application.abstractions.SigningKeyGenerator;
 import br.api.universum.identity.application.abstractions.SigningKeyGenerator.GeneratedKeyPair;
 import br.api.universum.identity.application.abstractions.SigningKeyRepository;
 import br.api.universum.identity.domain.model.SigningKey;
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,9 +21,11 @@ public class InitializeSigningKeyUseCase {
     private final SigningKeyGenerator generator;
     private final Clock clock;
 
-    public InitializeSigningKeyUseCase(SigningKeyRepository keys,
-                                       SigningKeyGenerator generator,
-                                       Clock clock) {
+    public InitializeSigningKeyUseCase(
+            SigningKeyRepository keys,
+            SigningKeyGenerator generator,
+            Clock clock
+    ) {
         this.keys = keys;
         this.generator = generator;
         this.clock = clock;

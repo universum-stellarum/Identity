@@ -6,12 +6,11 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import org.hibernate.annotations.UuidGenerator;
+import org.springframework.util.Assert;
 
 import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
-
-import static br.api.universum.identity.domain.model.Guard.requireText;
 
 @Entity
 @Table(name = "users")
@@ -47,15 +46,24 @@ public class User extends BaseEntity<UUID> {
     @Column(name = "lock_expired_at")
     private Instant lockExpiredAt;
 
-    /** Exigido pelo JPA. */
+    /**
+     * Exigido pelo JPA.
+     */
     protected User() {
     }
 
-    /** Usuário novo: papel padrão, sem tentativas falhas e sem bloqueio. */
+    /**
+     * Usuário novo: papel padrão, sem tentativas falhas e sem bloqueio.
+     */
     private User(String email, String encodedPassword, String name) {
-        this.email = requireText(email, "Email is required.");
-        this.password = requireText(encodedPassword, "Password is required.");
-        this.name = requireText(name, "Name is required.");
+
+        Assert.hasText(email, "Email must not be empty");
+        Assert.hasText(encodedPassword, "Password must not be empty");
+        Assert.hasText(name, "Name must not be empty");
+
+        this.email = email;
+        this.password = encodedPassword;
+        this.name = name;
         this.roles = DEFAULT_ROLE;
         this.failedAttempts = 0;
         this.lockExpiredAt = null;
@@ -65,7 +73,9 @@ public class User extends BaseEntity<UUID> {
         return new User(email, encodedPassword, name);
     }
 
-    /** {@code true} enquanto o bloqueio por excesso de tentativas de login não tiver expirado. */
+    /**
+     * {@code true} enquanto o bloqueio por excesso de tentativas de login não tiver expirado.
+     */
     public boolean isLocked(Instant now) {
         return lockExpiredAt != null && lockExpiredAt.isAfter(now);
     }
@@ -82,22 +92,26 @@ public class User extends BaseEntity<UUID> {
         }
     }
 
-    /** Zera o contador de tentativas e remove o bloqueio. */
+    /**
+     * Zera o contador de tentativas e remove o bloqueio.
+     */
     public void registerSuccessfulLogin() {
         this.failedAttempts = 0;
         this.lockExpiredAt = null;
     }
 
     public void changeEmail(String email) {
-        this.email = requireText(email, "Email is required.");
+        Assert.hasText(email, "Email is required.");
+        this.email = email;
     }
 
     public void rename(String name) {
-        this.name = requireText(name, "Name is required.");
+        Assert.hasText(name, "Name is required.");
+        this.name = name;
     }
 
     public void changeRoles(String roles) {
-        this.roles = requireText(roles, "Roles are required.");
+        this.roles = roles;
     }
 
     @Override
@@ -109,7 +123,9 @@ public class User extends BaseEntity<UUID> {
         return email;
     }
 
-    /** Hash da senha; o valor original nunca é guardado. */
+    /**
+     * Hash da senha; o valor original nunca é guardado.
+     */
     public String getPassword() {
         return password;
     }

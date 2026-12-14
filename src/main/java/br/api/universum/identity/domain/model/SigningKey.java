@@ -4,12 +4,10 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import org.springframework.util.Assert;
 
 import java.time.Instant;
 import java.util.UUID;
-
-import static br.api.universum.identity.domain.model.Guard.requireNonNull;
-import static br.api.universum.identity.domain.model.Guard.requireText;
 
 /**
  * O par de chaves RSA que assina os access tokens. É gerado uma única vez, na primeira subida do
@@ -41,7 +39,9 @@ public class SigningKey extends BaseEntity<Integer> {
     @Column(name = "rotated_at")
     private Instant rotatedAt;
 
-    /** Exigido pelo JPA. */
+    /**
+     * Exigido pelo JPA.
+     */
     protected SigningKey() {
     }
 
@@ -53,7 +53,9 @@ public class SigningKey extends BaseEntity<Integer> {
         this.rotatedAt = rotatedAt;
     }
 
-    /** Reconstrói a chave num estado conhecido. Os campos da chave ficam {@code null} enquanto nenhum par foi gerado. */
+    /**
+     * Reconstrói a chave num estado conhecido. Os campos da chave ficam {@code null} enquanto nenhum par foi gerado.
+     */
     public static SigningKey restore(
             UUID keyId,
             String publicKey,
@@ -63,7 +65,9 @@ public class SigningKey extends BaseEntity<Integer> {
         return new SigningKey(keyId, publicKey, privateKey, rotatedAt);
     }
 
-    /** {@code false} enquanto o primeiro par de chaves ainda não foi gerado. */
+    /**
+     * {@code false} enquanto o primeiro par de chaves ainda não foi gerado.
+     */
     public boolean isInitialized() {
         return keyId != null;
     }
@@ -74,13 +78,15 @@ public class SigningKey extends BaseEntity<Integer> {
      * @throws IllegalStateException se a chave já foi gerada: ela nunca é substituída
      */
     public void initialize(UUID keyId, String publicKey, String privateKey, Instant rotatedAt) {
+
         if (isInitialized()) {
             throw new IllegalStateException("JWT signing key is already initialized.");
         }
-        requireNonNull(keyId, "Key id is required.");
-        requireText(publicKey, "Public key is required.");
-        requireText(privateKey, "Private key is required.");
-        requireNonNull(rotatedAt, "Creation instant is required.");
+
+        Assert.isNull(keyId, "KeyId is already initialized.");
+        Assert.isNull(publicKey, "PublicKey is already initialized.");
+        Assert.isNull(privateKey, "PrivateKey is already initialized.");
+        Assert.isNull(rotatedAt, "RotatedAt is already initialized.");
 
         this.keyId = keyId;
         this.publicKey = publicKey;

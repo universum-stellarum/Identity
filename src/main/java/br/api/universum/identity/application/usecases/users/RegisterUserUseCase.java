@@ -5,20 +5,23 @@ import br.api.universum.identity.application.usecases.users.request.RegisterUser
 import br.api.universum.identity.application.usecases.users.response.UserResponse;
 import br.api.universum.identity.domain.exception.EmailAlreadyInUseException;
 import br.api.universum.identity.domain.model.User;
-
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Cadastra um usuário comum, com o papel padrão. */
+/**
+ * Cadastra um usuário comum, com o papel padrão.
+ */
 @Service
 public class RegisterUserUseCase {
 
     private final UserRepository users;
     private final PasswordEncoder passwordEncoder;
 
-    public RegisterUserUseCase(UserRepository users,
-                               PasswordEncoder passwordEncoder) {
+    public RegisterUserUseCase(
+            UserRepository users,
+            PasswordEncoder passwordEncoder
+    ) {
         this.users = users;
         this.passwordEncoder = passwordEncoder;
     }

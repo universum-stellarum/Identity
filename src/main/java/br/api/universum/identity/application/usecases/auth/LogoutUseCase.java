@@ -3,7 +3,6 @@ package br.api.universum.identity.application.usecases.auth;
 import br.api.universum.identity.application.abstractions.RefreshTokenRepository;
 import br.api.universum.identity.application.abstractions.TokenHasher;
 import br.api.universum.identity.application.usecases.auth.request.RefreshTokenRequest;
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,8 +16,10 @@ public class LogoutUseCase {
     private final RefreshTokenRepository refreshTokens;
     private final TokenHasher tokenHasher;
 
-    public LogoutUseCase(RefreshTokenRepository refreshTokens,
-                         TokenHasher tokenHasher) {
+    public LogoutUseCase(
+            RefreshTokenRepository refreshTokens,
+            TokenHasher tokenHasher
+    ) {
         this.refreshTokens = refreshTokens;
         this.tokenHasher = tokenHasher;
     }
