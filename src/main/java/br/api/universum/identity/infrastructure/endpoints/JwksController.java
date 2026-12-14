@@ -2,7 +2,6 @@ package br.api.universum.identity.infrastructure.endpoints;
 
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.RSAKey;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,10 +11,13 @@ import java.util.Map;
 
 /** Publica a chave pública de verificação dos tokens no formato JWK Set (RFC 7517). */
 @RestController
-@RequiredArgsConstructor
 public class JwksController {
 
     private final RSAKey signingKey;
+
+    public JwksController(RSAKey signingKey) {
+        this.signingKey = signingKey;
+    }
 
     @GetMapping("/.well-known/jwks.json")
     public ResponseEntity<Map<String, Object>> publicKeys() {

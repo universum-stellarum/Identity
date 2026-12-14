@@ -4,10 +4,6 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -23,11 +19,8 @@ import static br.api.universum.identity.domain.model.Guard.requireText;
  *
  * <p>Fica numa única linha, criada vazia pela migration V2 e preenchida na primeira subida.</p>
  */
-@Getter
 @Entity
 @Table(name = "jwt_signing_key")
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
-@AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class SigningKey extends BaseEntity<Integer> {
 
     public static final String ALGORITHM = "RS256";
@@ -48,6 +41,18 @@ public class SigningKey extends BaseEntity<Integer> {
     @Column(name = "rotated_at")
     private Instant rotatedAt;
 
+    /** Exigido pelo JPA. */
+    protected SigningKey() {
+    }
+
+    private SigningKey(UUID keyId, String publicKey, String privateKey, Instant rotatedAt) {
+        this.id = SINGLETON_ID;
+        this.keyId = keyId;
+        this.publicKey = publicKey;
+        this.privateKey = privateKey;
+        this.rotatedAt = rotatedAt;
+    }
+
     /** Reconstrói a chave num estado conhecido. Os campos da chave ficam {@code null} enquanto nenhum par foi gerado. */
     public static SigningKey restore(
             UUID keyId,
@@ -55,13 +60,7 @@ public class SigningKey extends BaseEntity<Integer> {
             String privateKey,
             Instant rotatedAt
     ) {
-        return new SigningKey(
-                SINGLETON_ID,
-                keyId,
-                publicKey,
-                privateKey,
-                rotatedAt
-        );
+        return new SigningKey(keyId, publicKey, privateKey, rotatedAt);
     }
 
     /** {@code false} enquanto o primeiro par de chaves ainda não foi gerado. */
@@ -87,5 +86,26 @@ public class SigningKey extends BaseEntity<Integer> {
         this.publicKey = publicKey;
         this.privateKey = privateKey;
         this.rotatedAt = rotatedAt;
+    }
+
+    @Override
+    public Integer getId() {
+        return id;
+    }
+
+    public UUID getKeyId() {
+        return keyId;
+    }
+
+    public String getPublicKey() {
+        return publicKey;
+    }
+
+    public String getPrivateKey() {
+        return privateKey;
+    }
+
+    public Instant getRotatedAt() {
+        return rotatedAt;
     }
 }

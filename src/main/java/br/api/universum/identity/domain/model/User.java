@@ -5,10 +5,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
 import org.hibernate.annotations.UuidGenerator;
 
 import java.time.Duration;
@@ -17,11 +13,8 @@ import java.util.UUID;
 
 import static br.api.universum.identity.domain.model.Guard.requireText;
 
-@Getter
 @Entity
 @Table(name = "users")
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
-@AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class User extends BaseEntity<UUID> {
 
     public static final String DEFAULT_ROLE = "ROLE_USER";
@@ -54,16 +47,22 @@ public class User extends BaseEntity<UUID> {
     @Column(name = "lock_expired_at")
     private Instant lockExpiredAt;
 
+    /** Exigido pelo JPA. */
+    protected User() {
+    }
+
+    /** Usuário novo: papel padrão, sem tentativas falhas e sem bloqueio. */
+    private User(String email, String encodedPassword, String name) {
+        this.email = requireText(email, "Email is required.");
+        this.password = requireText(encodedPassword, "Password is required.");
+        this.name = requireText(name, "Name is required.");
+        this.roles = DEFAULT_ROLE;
+        this.failedAttempts = 0;
+        this.lockExpiredAt = null;
+    }
+
     public static User register(String email, String encodedPassword, String name) {
-        return new User(
-                null,
-                requireText(email, "Email is required."),
-                requireText(encodedPassword, "Password is required."),
-                requireText(name, "Name is required."),
-                DEFAULT_ROLE,
-                0,
-                null
-        );
+        return new User(email, encodedPassword, name);
     }
 
     /** {@code true} enquanto o bloqueio por excesso de tentativas de login não tiver expirado. */
@@ -99,5 +98,35 @@ public class User extends BaseEntity<UUID> {
 
     public void changeRoles(String roles) {
         this.roles = requireText(roles, "Roles are required.");
+    }
+
+    @Override
+    public UUID getId() {
+        return id;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    /** Hash da senha; o valor original nunca é guardado. */
+    public String getPassword() {
+        return password;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getRoles() {
+        return roles;
+    }
+
+    public int getFailedAttempts() {
+        return failedAttempts;
+    }
+
+    public Instant getLockExpiredAt() {
+        return lockExpiredAt;
     }
 }

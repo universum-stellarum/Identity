@@ -4,7 +4,6 @@ import br.api.universum.identity.application.abstractions.UserRepository;
 import br.api.universum.identity.application.usecases.users.response.UserResponse;
 import br.api.universum.identity.domain.exception.BusinessException;
 
-import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -15,13 +14,16 @@ import java.util.List;
 
 /** Lista os usuários, paginado. */
 @Service
-@RequiredArgsConstructor
 public class ListUsersUseCase {
 
     /** Campos pelos quais a listagem pode ser ordenada; os demais (ex.: password) ficam de fora. */
     public static final List<String> SORTABLE_FIELDS = List.of("name", "email", "createdAt", "updatedAt");
 
     private final UserRepository users;
+
+    public ListUsersUseCase(UserRepository users) {
+        this.users = users;
+    }
 
     @Transactional(readOnly = true)
     public Page<UserResponse> execute(Pageable pageable) {

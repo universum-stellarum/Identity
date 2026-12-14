@@ -4,7 +4,6 @@ import br.api.universum.identity.application.abstractions.RefreshTokenRepository
 import br.api.universum.identity.application.abstractions.TokenHasher;
 import br.api.universum.identity.application.usecases.auth.request.RefreshTokenRequest;
 
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,11 +12,16 @@ import org.springframework.transaction.annotation.Transactional;
  * O access token não é revogado; ele expira sozinho.
  */
 @Service
-@RequiredArgsConstructor
 public class LogoutUseCase {
 
     private final RefreshTokenRepository refreshTokens;
     private final TokenHasher tokenHasher;
+
+    public LogoutUseCase(RefreshTokenRepository refreshTokens,
+                         TokenHasher tokenHasher) {
+        this.refreshTokens = refreshTokens;
+        this.tokenHasher = tokenHasher;
+    }
 
     @Transactional
     public void execute(RefreshTokenRequest request) {

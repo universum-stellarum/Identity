@@ -3,7 +3,6 @@ package br.api.universum.identity.domain.model;
 import jakarta.persistence.Column;
 import jakarta.persistence.EntityListeners;
 import jakarta.persistence.MappedSuperclass;
-import lombok.Getter;
 import org.hibernate.proxy.HibernateProxy;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
@@ -14,7 +13,6 @@ import java.time.Instant;
 import java.util.Objects;
 
 /** Base das entidades: datas de auditoria e identidade pelo id. */
-@Getter
 @MappedSuperclass
 @EntityListeners(AuditingEntityListener.class)
 public abstract class BaseEntity<I extends Serializable> {
@@ -28,6 +26,14 @@ public abstract class BaseEntity<I extends Serializable> {
     private Instant updatedAt;
 
     public abstract I getId();
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
+    }
 
     // Entidades são iguais pela classe persistente e pelo id, inclusive quando são proxies do Hibernate.
     @Override

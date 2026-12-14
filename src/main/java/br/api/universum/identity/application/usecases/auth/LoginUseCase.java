@@ -9,8 +9,8 @@ import br.api.universum.identity.domain.exception.InvalidCredentialsException;
 import br.api.universum.identity.domain.exception.UserBlockedException;
 import br.api.universum.identity.domain.model.User;
 
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,16 +22,28 @@ import java.time.Instant;
  * Autentica e-mail e senha e abre uma nova sessão. Um novo login revoga os refresh tokens anteriores
  * do usuário (sessão única). Senhas erradas demais bloqueiam a conta.
  */
-@Slf4j
 @Service
-@RequiredArgsConstructor
 public class LoginUseCase {
+
+    private static final Logger log = LoggerFactory.getLogger(LoginUseCase.class);
 
     private final UserRepository users;
     private final RefreshTokenRepository refreshTokens;
     private final PasswordEncoder passwordEncoder;
     private final SessionIssuer sessions;
     private final Clock clock;
+
+    public LoginUseCase(UserRepository users,
+                        RefreshTokenRepository refreshTokens,
+                        PasswordEncoder passwordEncoder,
+                        SessionIssuer sessions,
+                        Clock clock) {
+        this.users = users;
+        this.refreshTokens = refreshTokens;
+        this.passwordEncoder = passwordEncoder;
+        this.sessions = sessions;
+        this.clock = clock;
+    }
 
     // noRollbackFor: uma tentativa falha precisa manter o contador de tentativas,
     // mesmo com a exceção lançada em seguida.

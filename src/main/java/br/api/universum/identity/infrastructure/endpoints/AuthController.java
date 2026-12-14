@@ -10,7 +10,6 @@ import br.api.universum.identity.application.usecases.auth.response.TokenRespons
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -24,13 +23,20 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/identity/api/v1/auth")
-@RequiredArgsConstructor
 @Tag(name = "Autenticação", description = "Login, renovação e logout dos tokens (JWT)")
 public class AuthController {
 
     private final LoginUseCase login;
     private final RefreshSessionUseCase refreshSession;
     private final LogoutUseCase logout;
+
+    public AuthController(LoginUseCase login,
+                          RefreshSessionUseCase refreshSession,
+                          LogoutUseCase logout) {
+        this.login = login;
+        this.refreshSession = refreshSession;
+        this.logout = logout;
+    }
 
     @PostMapping("/logout")
     @ResponseStatus(HttpStatus.NO_CONTENT)

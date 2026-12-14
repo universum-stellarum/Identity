@@ -5,7 +5,6 @@ import br.api.universum.identity.application.abstractions.SigningKeyGenerator.Ge
 import br.api.universum.identity.application.abstractions.SigningKeyRepository;
 import br.api.universum.identity.domain.model.SigningKey;
 
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,12 +16,19 @@ import java.util.UUID;
  * a mesma chave é reaproveitada em todas as subidas.
  */
 @Service
-@RequiredArgsConstructor
 public class InitializeSigningKeyUseCase {
 
     private final SigningKeyRepository keys;
     private final SigningKeyGenerator generator;
     private final Clock clock;
+
+    public InitializeSigningKeyUseCase(SigningKeyRepository keys,
+                                       SigningKeyGenerator generator,
+                                       Clock clock) {
+        this.keys = keys;
+        this.generator = generator;
+        this.clock = clock;
+    }
 
     @Transactional
     public SigningKey execute() {

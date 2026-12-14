@@ -7,7 +7,6 @@ import br.api.universum.identity.domain.exception.EmailAlreadyInUseException;
 import br.api.universum.identity.domain.exception.UserNotFoundException;
 import br.api.universum.identity.domain.model.User;
 
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,10 +17,13 @@ import java.util.UUID;
  * O id vem do token, não do corpo da requisição.
  */
 @Service
-@RequiredArgsConstructor
 public class UpdateProfileUseCase {
 
     private final UserRepository users;
+
+    public UpdateProfileUseCase(UserRepository users) {
+        this.users = users;
+    }
 
     @Transactional
     public UserResponse execute(UUID userId, UpdateProfileRequest request) {

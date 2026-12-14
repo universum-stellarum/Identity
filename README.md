@@ -33,7 +33,7 @@ infrastructure ──► application ──► domain
 
 ```
 domain/
-  model/            User, RefreshToken, SigningKey: entidades JPA (Lombok, Hibernate, auditoria)
+  model/            User, RefreshToken, SigningKey: entidades JPA (Hibernate, auditoria)
   exception/        exceções de negócio
 application/
   abstractions/     interfaces que a aplicação precisa (UserRepository, AccessTokenIssuer, TokenHasher...)

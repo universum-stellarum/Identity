@@ -7,7 +7,6 @@ import br.api.universum.identity.domain.exception.EmailAlreadyInUseException;
 import br.api.universum.identity.domain.exception.UserNotFoundException;
 import br.api.universum.identity.domain.model.User;
 
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,10 +14,13 @@ import java.util.UUID;
 
 /** Altera e-mail, nome e papéis (roles) de qualquer usuário. */
 @Service
-@RequiredArgsConstructor
 public class UpdateUserUseCase {
 
     private final UserRepository users;
+
+    public UpdateUserUseCase(UserRepository users) {
+        this.users = users;
+    }
 
     @Transactional
     public UserResponse execute(UUID id, UpdateUserRequest request) {

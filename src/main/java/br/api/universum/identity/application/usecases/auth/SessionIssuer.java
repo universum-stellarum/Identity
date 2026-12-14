@@ -9,7 +9,6 @@ import br.api.universum.identity.application.usecases.auth.response.TokenRespons
 import br.api.universum.identity.domain.model.RefreshToken;
 import br.api.universum.identity.domain.model.User;
 
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.time.Clock;
@@ -20,7 +19,6 @@ import java.time.Duration;
  * Compartilhado por login e refresh; roda dentro da transação de quem chama.
  */
 @Component
-@RequiredArgsConstructor
 class SessionIssuer {
 
     static final Duration REFRESH_TOKEN_VALIDITY = Duration.ofDays(7);
@@ -30,6 +28,18 @@ class SessionIssuer {
     private final TokenHasher tokenHasher;
     private final RefreshTokenRepository refreshTokens;
     private final Clock clock;
+
+    SessionIssuer(AccessTokenIssuer accessTokens,
+                  RefreshTokenGenerator refreshTokenGenerator,
+                  TokenHasher tokenHasher,
+                  RefreshTokenRepository refreshTokens,
+                  Clock clock) {
+        this.accessTokens = accessTokens;
+        this.refreshTokenGenerator = refreshTokenGenerator;
+        this.tokenHasher = tokenHasher;
+        this.refreshTokens = refreshTokens;
+        this.clock = clock;
+    }
 
     TokenResponse open(User user) {
         AccessToken accessToken = accessTokens.issue(user);

@@ -12,8 +12,8 @@ import br.api.universum.identity.domain.exception.UserNotFoundException;
 import br.api.universum.identity.domain.model.RefreshToken;
 import br.api.universum.identity.domain.model.User;
 
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,16 +24,28 @@ import java.time.Instant;
  * Troca um refresh token válido por um novo par de tokens e revoga o token usado (rotação).
  * Apresentar um token que já foi rotacionado revoga todas as sessões do usuário.
  */
-@Slf4j
 @Service
-@RequiredArgsConstructor
 public class RefreshSessionUseCase {
+
+    private static final Logger log = LoggerFactory.getLogger(RefreshSessionUseCase.class);
 
     private final UserRepository users;
     private final RefreshTokenRepository refreshTokens;
     private final TokenHasher tokenHasher;
     private final SessionIssuer sessions;
     private final Clock clock;
+
+    public RefreshSessionUseCase(UserRepository users,
+                                 RefreshTokenRepository refreshTokens,
+                                 TokenHasher tokenHasher,
+                                 SessionIssuer sessions,
+                                 Clock clock) {
+        this.users = users;
+        this.refreshTokens = refreshTokens;
+        this.tokenHasher = tokenHasher;
+        this.sessions = sessions;
+        this.clock = clock;
+    }
 
     // noRollbackFor: a revogação de todas as sessões em caso de reuso precisa ser persistida,
     // mesmo com a InvalidRefreshTokenException lançada em seguida.

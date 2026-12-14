@@ -4,7 +4,6 @@ import br.api.universum.identity.application.abstractions.UserRepository;
 import br.api.universum.identity.application.usecases.users.response.UserResponse;
 import br.api.universum.identity.domain.exception.UserNotFoundException;
 
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,10 +11,13 @@ import java.util.UUID;
 
 /** Busca um usuário pelo id. */
 @Service
-@RequiredArgsConstructor
 public class GetUserUseCase {
 
     private final UserRepository users;
+
+    public GetUserUseCase(UserRepository users) {
+        this.users = users;
+    }
 
     @Transactional(readOnly = true)
     public UserResponse execute(UUID id) {

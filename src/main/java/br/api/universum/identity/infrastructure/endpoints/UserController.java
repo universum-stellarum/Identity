@@ -15,7 +15,6 @@ import br.api.universum.identity.infrastructure.web.CurrentUserId;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -35,7 +34,6 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/identity/api/v1/users")
-@RequiredArgsConstructor
 @Tag(name = "Usuários", description = "Cadastro, consulta, alteração e remoção de usuários")
 public class UserController {
 
@@ -45,6 +43,20 @@ public class UserController {
     private final UpdateUserUseCase updateUser;
     private final UpdateProfileUseCase updateProfile;
     private final DeleteUserUseCase deleteUser;
+
+    public UserController(RegisterUserUseCase registerUser,
+                          GetUserUseCase getUser,
+                          ListUsersUseCase listUsers,
+                          UpdateUserUseCase updateUser,
+                          UpdateProfileUseCase updateProfile,
+                          DeleteUserUseCase deleteUser) {
+        this.registerUser = registerUser;
+        this.getUser = getUser;
+        this.listUsers = listUsers;
+        this.updateUser = updateUser;
+        this.updateProfile = updateProfile;
+        this.deleteUser = deleteUser;
+    }
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
