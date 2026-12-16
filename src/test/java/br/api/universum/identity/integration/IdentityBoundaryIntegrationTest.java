@@ -1,9 +1,9 @@
 package br.api.universum.identity.integration;
 
-import br.api.universum.identity.application.abstractions.UserRepository;
-import br.api.universum.identity.application.usecases.auth.LoginUseCase;
-import br.api.universum.identity.application.usecases.auth.request.LoginRequest;
-import br.api.universum.identity.domain.model.User;
+import br.api.universum.identity.auth.AuthService;
+import br.api.universum.identity.auth.LoginRequest;
+import br.api.universum.identity.user.User;
+import br.api.universum.identity.user.UserRepository;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nimbusds.jose.jwk.JWKSet;
@@ -34,7 +34,7 @@ class IdentityBoundaryIntegrationTest {
     @Autowired MockMvc mvc;
     @Autowired UserRepository users;
     @Autowired PasswordEncoder passwords;
-    @Autowired LoginUseCase login;
+    @Autowired AuthService authService;
 
     @Test
     void amIWorkingIsPublicAndIgnoresAStaleAccessToken() throws Exception {
@@ -50,7 +50,7 @@ class IdentityBoundaryIntegrationTest {
     @Test
     void publishesOnlyThePublicKeyAndItVerifiesIssuedAccessTokens() throws Exception {
         var user = users.save(User.register("jwks-boundary@universum.api.br", passwords.encode("secret123"), "JWKS"));
-        var tokens = login.execute(new LoginRequest(user.getEmail(), "secret123"));
+        var tokens = authService.login(new LoginRequest(user.getEmail(), "secret123"));
         var response = mvc.perform(get("/.well-known/jwks.json"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.keys[0].alg").value("RS256"))

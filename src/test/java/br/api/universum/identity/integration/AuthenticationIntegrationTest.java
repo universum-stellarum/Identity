@@ -1,18 +1,18 @@
 package br.api.universum.identity.integration;
 
-import br.api.universum.identity.application.abstractions.AccessTokenIssuer;
-import br.api.universum.identity.application.abstractions.RefreshTokenRepository;
-import br.api.universum.identity.application.abstractions.TokenHasher;
-import br.api.universum.identity.application.abstractions.UserRepository;
-import br.api.universum.identity.application.usecases.auth.RefreshSessionUseCase;
-import br.api.universum.identity.application.usecases.auth.request.LoginRequest;
-import br.api.universum.identity.application.usecases.auth.request.RefreshTokenRequest;
-import br.api.universum.identity.application.usecases.users.request.RegisterUserRequest;
-import br.api.universum.identity.application.usecases.users.request.UpdateUserRequest;
-import br.api.universum.identity.domain.exception.InvalidRefreshTokenException;
-import br.api.universum.identity.domain.model.RefreshToken;
-import br.api.universum.identity.domain.model.User;
+import br.api.universum.identity.auth.AuthService;
+import br.api.universum.identity.auth.LoginRequest;
+import br.api.universum.identity.auth.RefreshToken;
+import br.api.universum.identity.auth.RefreshTokenRepository;
+import br.api.universum.identity.auth.RefreshTokenRequest;
+import br.api.universum.identity.auth.TokenHasher;
+import br.api.universum.identity.security.AccessTokenIssuer;
+import br.api.universum.identity.shared.exception.InvalidRefreshTokenException;
 import br.api.universum.identity.support.UserFixtures;
+import br.api.universum.identity.user.RegisterUserRequest;
+import br.api.universum.identity.user.UpdateUserRequest;
+import br.api.universum.identity.user.User;
+import br.api.universum.identity.user.UserRepository;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
@@ -59,7 +59,7 @@ class AuthenticationIntegrationTest {
     @Autowired private UserRepository users;
     @Autowired private RefreshTokenRepository refreshTokens;
     @Autowired private TokenHasher tokenHasher;
-    @Autowired private RefreshSessionUseCase refreshSession;
+    @Autowired private AuthService authService;
 
     private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
 
@@ -356,7 +356,7 @@ class AuthenticationIntegrationTest {
             Callable<Boolean> attempt = () -> {
                 start.await();
                 try {
-                    refreshSession.execute(new RefreshTokenRequest("concurrent-refresh"));
+                    authService.refresh(new RefreshTokenRequest("concurrent-refresh"));
                     return true;
                 } catch (InvalidRefreshTokenException expected) {
                     return false;

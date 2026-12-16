@@ -1,6 +1,6 @@
 package br.api.universum.identity.support;
 
-import br.api.universum.identity.infrastructure.security.Sha256TokenHasher;
+import br.api.universum.identity.auth.TokenHasher;
 
 import org.junit.jupiter.api.Test;
 
@@ -16,6 +16,6 @@ class H2PostgresFunctionsTest {
         String migrated = H2PostgresFunctions.encode(
                 H2PostgresFunctions.sha256(H2PostgresFunctions.convertTo(token, "UTF8")), "hex");
 
-        assertThat(migrated).isEqualTo(new Sha256TokenHasher().hash(token));
+        assertThat(migrated).isEqualTo(new TokenHasher().hash(token));
     }
 }

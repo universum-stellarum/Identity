@@ -1,6 +1,7 @@
 package br.api.universum.identity.support;
 
-import br.api.universum.identity.domain.model.User;
+import br.api.universum.identity.user.User;
+
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.Instant;

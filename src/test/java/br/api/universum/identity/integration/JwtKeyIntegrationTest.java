@@ -1,8 +1,8 @@
 package br.api.universum.identity.integration;
 
-import br.api.universum.identity.application.abstractions.SigningKeyRepository;
-import br.api.universum.identity.application.usecases.keys.InitializeSigningKeyUseCase;
-import br.api.universum.identity.domain.model.SigningKey;
+import br.api.universum.identity.key.SigningKey;
+import br.api.universum.identity.key.SigningKeyRepository;
+import br.api.universum.identity.key.SigningKeyService;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,7 +18,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @ActiveProfiles("test")
 class JwtKeyIntegrationTest {
 
-    @Autowired InitializeSigningKeyUseCase initializeKey;
+    @Autowired SigningKeyService signingKeys;
     @Autowired SigningKeyRepository keys;
     @Autowired JdbcTemplate jdbc;
 
@@ -35,7 +35,7 @@ class JwtKeyIntegrationTest {
         SigningKey first = storedKey();
         assertThat(first.getKeyId()).isNotNull();
         assertThat(first.getPrivateKey()).isNotBlank();
-        assertThat(initializeKey.execute().getKeyId()).isEqualTo(first.getKeyId());
+        assertThat(signingKeys.initialize().getKeyId()).isEqualTo(first.getKeyId());
         assertThat(keyRows()).isEqualTo(1);
     }
 
