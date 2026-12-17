@@ -1,7 +1,7 @@
 package br.api.universum.identity.user;
 
-import br.api.universum.identity.shared.exception.BusinessException;
 import br.api.universum.identity.shared.exception.EmailAlreadyInUseException;
+import br.api.universum.identity.shared.exception.InvalidSortException;
 import br.api.universum.identity.shared.exception.UserNotFoundException;
 import br.api.universum.identity.support.UserFixtures;
 
@@ -138,7 +138,7 @@ class UserServiceTest {
                 Pageable pageable = PageRequest.of(0, 20, Sort.by(field));
 
                 assertThatThrownBy(() -> service().list(pageable))
-                        .isInstanceOf(BusinessException.class)
+                        .isInstanceOf(InvalidSortException.class)
                         .hasMessageContaining("'%s'".formatted(field));
             }
             verify(users, never()).findAll(any(Pageable.class));

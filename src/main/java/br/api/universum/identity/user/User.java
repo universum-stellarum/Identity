@@ -1,12 +1,15 @@
 package br.api.universum.identity.user;
 
-import br.api.universum.identity.shared.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import org.hibernate.annotations.UuidGenerator;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import org.springframework.util.Assert;
 
 import java.time.Duration;
@@ -14,8 +17,9 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Entity
+@EntityListeners(AuditingEntityListener.class)
 @Table(name = "users")
-public class User extends BaseEntity<UUID> {
+public class User {
 
     public static final String DEFAULT_ROLE = "ROLE_USER";
     public static final int MAX_FAILED_ATTEMPTS = 5;
@@ -47,6 +51,14 @@ public class User extends BaseEntity<UUID> {
     @Column(name = "lock_expired_at")
     private Instant lockExpiredAt;
 
+    @CreatedDate
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private Instant createdAt;
+
+    @LastModifiedDate
+    @Column(name = "updated_at", nullable = false)
+    private Instant updatedAt;
+
     /**
      * Exigido pelo JPA.
      */
@@ -58,9 +70,9 @@ public class User extends BaseEntity<UUID> {
      */
     private User(String email, String encodedPassword, String name) {
 
-        Assert.hasText(email, "Email must not be empty");
-        Assert.hasText(encodedPassword, "Password must not be empty");
-        Assert.hasText(name, "Name must not be empty");
+        Assert.hasText(email, "Email is required.");
+        Assert.hasText(encodedPassword, "Password is required.");
+        Assert.hasText(name, "Name is required.");
 
         this.email = email;
         this.password = encodedPassword;
@@ -112,10 +124,10 @@ public class User extends BaseEntity<UUID> {
     }
 
     public void changeRoles(String roles) {
+        Assert.hasText(roles, "Roles are required.");
         this.roles = roles;
     }
 
-    @Override
     public UUID getId() {
         return id;
     }
@@ -145,5 +157,13 @@ public class User extends BaseEntity<UUID> {
 
     public Instant getLockExpiredAt() {
         return lockExpiredAt;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
     }
 }

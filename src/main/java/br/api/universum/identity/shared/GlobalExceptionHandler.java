@@ -1,8 +1,6 @@
 package br.api.universum.identity.shared;
 
-import br.api.universum.identity.shared.exception.BusinessException;
-import br.api.universum.identity.shared.exception.ConflictException;
-import br.api.universum.identity.shared.exception.ResourceNotFoundException;
+import br.api.universum.identity.shared.exception.ApiException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,22 +22,10 @@ class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-    @ExceptionHandler(ResourceNotFoundException.class)
-    public ProblemDetail handleResourceNotFound(ResourceNotFoundException ex) {
-        log.warn("[EXCEPTION] Resource not found: {}", ex.getMessage());
-        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
-    }
-
-    @ExceptionHandler(ConflictException.class)
-    public ProblemDetail handleConflict(ConflictException ex) {
-        log.warn("[EXCEPTION] Data conflict: {}", ex.getMessage());
-        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
-    }
-
-    @ExceptionHandler(BusinessException.class)
-    public ProblemDetail handleBusiness(BusinessException ex) {
-        log.warn("[EXCEPTION] Business rule violated: {}", ex.getMessage());
-        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+    @ExceptionHandler(ApiException.class)
+    public ProblemDetail handleApi(ApiException ex) {
+        log.warn("[EXCEPTION] {} ({}): {}", ex.getClass().getSimpleName(), ex.getStatus().value(), ex.getMessage());
+        return ProblemDetail.forStatusAndDetail(ex.getStatus(), ex.getMessage());
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

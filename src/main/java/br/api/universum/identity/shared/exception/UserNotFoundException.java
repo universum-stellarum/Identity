@@ -1,9 +1,11 @@
 package br.api.universum.identity.shared.exception;
 
-/** Indica que o usuário solicitado não existe. */
-public class UserNotFoundException extends ResourceNotFoundException {
+import org.springframework.http.HttpStatus;
+
+/** O usuário solicitado não existe. Responde 404. */
+public class UserNotFoundException extends ApiException {
 
     public UserNotFoundException() {
-        super("User not found.");
+        super(HttpStatus.NOT_FOUND, "User not found.");
     }
 }

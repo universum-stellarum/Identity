@@ -5,7 +5,6 @@ import br.api.universum.identity.security.AccessTokenIssuer.AccessToken;
 import br.api.universum.identity.shared.exception.InvalidCredentialsException;
 import br.api.universum.identity.shared.exception.InvalidRefreshTokenException;
 import br.api.universum.identity.shared.exception.UserBlockedException;
-import br.api.universum.identity.shared.exception.UserNotFoundException;
 import br.api.universum.identity.support.UserFixtures;
 import br.api.universum.identity.user.User;
 import br.api.universum.identity.user.UserRepository;
@@ -263,8 +262,7 @@ class AuthServiceTest {
             when(users.findById(USER_ID)).thenReturn(Optional.empty());
 
             assertThatThrownBy(() -> auth.refresh(new RefreshTokenRequest("orphan-token")))
-                    .isInstanceOf(UserNotFoundException.class)
-                    .hasMessage("User not found.");
+                    .isInstanceOf(InvalidRefreshTokenException.class);
 
             assertThat(token.isRevoked()).isFalse();
         }

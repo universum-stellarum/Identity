@@ -35,8 +35,8 @@ key/        chave de assinatura: geração na primeira subida e JWKS
 security/   emissão do access token
 config/     configuração do Spring: segurança HTTP, JWT, Clock, PasswordEncoder, auditoria,
             OpenAPI e o resolver de @CurrentUserId
-shared/     o que não é de uma funcionalidade: exceções, BaseEntity, tratamento de erros,
-            a anotação @CurrentUserId e o health check
+shared/     o que não é de uma funcionalidade: exceções, tratamento de erros,
+            e a anotação @CurrentUserId
 ```
 
 - **Services:** `AuthService`, `UserService` e `SigningKeyService`, com um método `@Transactional` por
@@ -45,7 +45,11 @@ shared/     o que não é de uma funcionalidade: exceções, BaseEntity, tratame
 - **Validação:** os requests carregam Bean Validation (`@NotBlank`, `@Email`, `@Size`) e os
   controllers usam `@Valid`; erros viram 400 com o mapa `errors`. As entidades ainda verificam os
   próprios invariantes como última linha de defesa.
-- **Transações:** login e refresh usam `noRollbackFor = BusinessException.class`, para que a tentativa
+- **Erros:** as exceções esperadas estendem `ApiException`, que carrega o status HTTP; o
+  `GlobalExceptionHandler` responde com esse status e a mensagem em `ProblemDetail`. Credenciais ou
+  refresh token inválidos dão 401, conta bloqueada dá 423, e-mail repetido 409, usuário inexistente 404
+  e ordenação por campo não liberado 400.
+- **Transações:** login e refresh usam `noRollbackFor = ApiException.class`, para que a tentativa
   falha e a revogação das sessões em caso de reuso sejam gravadas mesmo com a exceção.
 - **Repositórios:** interfaces que estendem `JpaRepository`; bloqueios e queries explícitas são
   declarados nelas.

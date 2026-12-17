@@ -1,7 +1,7 @@
 package br.api.universum.identity.user;
 
-import br.api.universum.identity.shared.exception.BusinessException;
 import br.api.universum.identity.shared.exception.EmailAlreadyInUseException;
+import br.api.universum.identity.shared.exception.InvalidSortException;
 import br.api.universum.identity.shared.exception.UserNotFoundException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -113,8 +113,7 @@ class UserService {
     private static void requireSortableFields(Sort sort) {
         for (Sort.Order order : sort) {
             if (!SORTABLE_FIELDS.contains(order.getProperty())) {
-                throw new BusinessException("Cannot sort users by '%s'. Allowed fields: %s."
-                        .formatted(order.getProperty(), String.join(", ", SORTABLE_FIELDS)));
+                throw new InvalidSortException(order.getProperty(), SORTABLE_FIELDS);
             }
         }
     }

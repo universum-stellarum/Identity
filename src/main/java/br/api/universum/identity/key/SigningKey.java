@@ -1,10 +1,13 @@
 package br.api.universum.identity.key;
 
-import br.api.universum.identity.shared.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import org.springframework.util.Assert;
 
 import java.time.Instant;
@@ -19,8 +22,9 @@ import java.util.UUID;
  * <p>Fica numa única linha, criada vazia pela migration V2 e preenchida na primeira subida.</p>
  */
 @Entity
+@EntityListeners(AuditingEntityListener.class)
 @Table(name = "jwt_signing_key")
-public class SigningKey extends BaseEntity<Integer> {
+public class SigningKey {
 
     public static final String ALGORITHM = "RS256";
     public static final int SINGLETON_ID = 1;
@@ -39,6 +43,14 @@ public class SigningKey extends BaseEntity<Integer> {
 
     @Column(name = "rotated_at")
     private Instant rotatedAt;
+
+    @CreatedDate
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private Instant createdAt;
+
+    @LastModifiedDate
+    @Column(name = "updated_at", nullable = false)
+    private Instant updatedAt;
 
     /**
      * Exigido pelo JPA.
@@ -95,7 +107,6 @@ public class SigningKey extends BaseEntity<Integer> {
         this.rotatedAt = rotatedAt;
     }
 
-    @Override
     public Integer getId() {
         return id;
     }
@@ -114,5 +125,13 @@ public class SigningKey extends BaseEntity<Integer> {
 
     public Instant getRotatedAt() {
         return rotatedAt;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
     }
 }

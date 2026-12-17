@@ -2,11 +2,10 @@ package br.api.universum.identity.auth;
 
 import br.api.universum.identity.security.AccessTokenIssuer;
 import br.api.universum.identity.security.AccessTokenIssuer.AccessToken;
-import br.api.universum.identity.shared.exception.BusinessException;
+import br.api.universum.identity.shared.exception.ApiException;
 import br.api.universum.identity.shared.exception.InvalidCredentialsException;
 import br.api.universum.identity.shared.exception.InvalidRefreshTokenException;
 import br.api.universum.identity.shared.exception.UserBlockedException;
-import br.api.universum.identity.shared.exception.UserNotFoundException;
 import br.api.universum.identity.user.User;
 import br.api.universum.identity.user.UserRepository;
 import org.slf4j.Logger;
@@ -61,7 +60,7 @@ public class AuthService {
      */
     // noRollbackFor: uma tentativa falha precisa manter o contador de tentativas,
     // mesmo com a exceção lançada em seguida.
-    @Transactional(noRollbackFor = BusinessException.class)
+    @Transactional(noRollbackFor = ApiException.class)
     public TokenResponse login(LoginRequest request) {
         User user = verifyCredentials(request.email(), request.password());
         refreshTokens.revokeAllByUserId(user.getId());
@@ -74,7 +73,7 @@ public class AuthService {
      */
     // noRollbackFor: a revogação de todas as sessões em caso de reuso precisa ser persistida,
     // mesmo com a InvalidRefreshTokenException lançada em seguida.
-    @Transactional(noRollbackFor = BusinessException.class)
+    @Transactional(noRollbackFor = ApiException.class)
     public TokenResponse refresh(RefreshTokenRequest request) {
         RefreshToken current = refreshTokens.findByTokenHashForUpdate(tokenHasher.hash(request.refreshToken()))
                 .orElseThrow(InvalidRefreshTokenException::new);
@@ -92,7 +91,8 @@ public class AuthService {
         if (current.isExpired(now)) {
             throw new InvalidRefreshTokenException();
         }
-        User user = users.findById(current.getUserId()).orElseThrow(UserNotFoundException::new);
+        // Usuário removido com a sessão ainda aberta: para o cliente, é só um token que não vale mais.
+        User user = users.findById(current.getUserId()).orElseThrow(InvalidRefreshTokenException::new);
 
         current.revoke();
         refreshTokens.save(current);

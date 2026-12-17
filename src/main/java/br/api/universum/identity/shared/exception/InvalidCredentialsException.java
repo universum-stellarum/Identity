@@ -1,9 +1,11 @@
 package br.api.universum.identity.shared.exception;
 
-/** Indica que o e-mail ou a senha informados no login são inválidos. */
-public class InvalidCredentialsException extends BusinessException {
+import org.springframework.http.HttpStatus;
+
+/** O e-mail ou a senha informados no login são inválidos. Responde 401. */
+public class InvalidCredentialsException extends ApiException {
 
     public InvalidCredentialsException() {
-        super("Invalid credentials.");
+        super(HttpStatus.UNAUTHORIZED, "Invalid credentials.");
     }
 }

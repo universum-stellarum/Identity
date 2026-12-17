@@ -134,7 +134,7 @@ class AuthenticationIntegrationTest {
         mockMvc.perform(post("/identity/api/v1/auth/refresh")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(refreshRequest)))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isUnauthorized());
 
         // 7. Usa o novo access token para chamar o endpoint protegido
         mockMvc.perform(get("/identity/api/v1/users/me")
@@ -161,7 +161,7 @@ class AuthenticationIntegrationTest {
             mockMvc.perform(post("/identity/api/v1/auth/login")
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(wrongLoginRequest)))
-                    .andExpect(status().isBadRequest())
+                    .andExpect(status().isUnauthorized())
                     .andExpect(jsonPath("$.detail", is("Invalid credentials.")));
         }
 
@@ -169,7 +169,7 @@ class AuthenticationIntegrationTest {
         mockMvc.perform(post("/identity/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(wrongLoginRequest)))
-                .andExpect(status().isBadRequest())
+                .andExpect(status().isLocked())
                 .andExpect(jsonPath("$.detail", containsString("locked")));
 
         // 4. Tenta logar com a senha CORRETA (deve continuar bloqueado)
@@ -178,7 +178,7 @@ class AuthenticationIntegrationTest {
         mockMvc.perform(post("/identity/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(correctLoginRequest)))
-                .andExpect(status().isBadRequest())
+                .andExpect(status().isLocked())
                 .andExpect(jsonPath("$.detail", containsString("locked")));
     }
 
@@ -382,6 +382,6 @@ class AuthenticationIntegrationTest {
                     .andExpect(status().isNoContent());
         }
         mockMvc.perform(post("/identity/api/v1/auth/refresh").contentType(MediaType.APPLICATION_JSON).content(body))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isUnauthorized());
     }
 }

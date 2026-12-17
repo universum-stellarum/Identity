@@ -1,12 +1,15 @@
 package br.api.universum.identity.auth;
 
-import br.api.universum.identity.shared.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import org.hibernate.annotations.UuidGenerator;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import org.springframework.util.Assert;
 
 import java.time.Duration;
@@ -18,8 +21,9 @@ import java.util.UUID;
  * Cada refresh revoga o token usado e emite outro (rotação).
  */
 @Entity
+@EntityListeners(AuditingEntityListener.class)
 @Table(name = "refresh_tokens")
-public class RefreshToken extends BaseEntity<UUID> {
+public class RefreshToken {
 
     /**
      * Gerado no primeiro save; {@code null} até lá.
@@ -43,6 +47,14 @@ public class RefreshToken extends BaseEntity<UUID> {
 
     @Column(nullable = false)
     private boolean revoked;
+
+    @CreatedDate
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private Instant createdAt;
+
+    @LastModifiedDate
+    @Column(name = "updated_at", nullable = false)
+    private Instant updatedAt;
 
     /**
      * Exigido pelo JPA.
@@ -106,7 +118,6 @@ public class RefreshToken extends BaseEntity<UUID> {
         this.revoked = true;
     }
 
-    @Override
     public UUID getId() {
         return id;
     }
@@ -125,5 +136,13 @@ public class RefreshToken extends BaseEntity<UUID> {
 
     public boolean isRevoked() {
         return revoked;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
     }
 }

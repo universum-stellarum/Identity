@@ -1,12 +1,19 @@
 package br.api.universum.identity.shared;
 
-import br.api.universum.identity.shared.exception.BusinessException;
-import br.api.universum.identity.shared.exception.ConflictException;
-import br.api.universum.identity.shared.exception.ResourceNotFoundException;
+import br.api.universum.identity.shared.exception.ApiException;
+import br.api.universum.identity.shared.exception.EmailAlreadyInUseException;
+import br.api.universum.identity.shared.exception.InvalidCredentialsException;
+import br.api.universum.identity.shared.exception.InvalidRefreshTokenException;
+import br.api.universum.identity.shared.exception.InvalidSortException;
+import br.api.universum.identity.shared.exception.UserBlockedException;
+import br.api.universum.identity.shared.exception.UserNotFoundException;
 import br.api.universum.identity.user.User;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.core.MethodParameter;
@@ -24,6 +31,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -32,28 +40,24 @@ class GlobalExceptionHandlerTest {
 
     private final GlobalExceptionHandler handler = new GlobalExceptionHandler();
 
-    @Test
-    void shouldMapResourceNotFoundToNotFound() {
-        ProblemDetail problem = handler.handleResourceNotFound(new ResourceNotFoundException("User not found."));
-
-        assertThat(problem.getStatus()).isEqualTo(HttpStatus.NOT_FOUND.value());
-        assertThat(problem.getDetail()).isEqualTo("User not found.");
+    static Stream<Arguments> apiExceptions() {
+        return Stream.of(
+                Arguments.of(new UserNotFoundException(), HttpStatus.NOT_FOUND),
+                Arguments.of(new EmailAlreadyInUseException(), HttpStatus.CONFLICT),
+                Arguments.of(new InvalidCredentialsException(), HttpStatus.UNAUTHORIZED),
+                Arguments.of(new InvalidRefreshTokenException(), HttpStatus.UNAUTHORIZED),
+                Arguments.of(new UserBlockedException(), HttpStatus.LOCKED),
+                Arguments.of(new InvalidSortException("password", List.of("name")), HttpStatus.BAD_REQUEST)
+        );
     }
 
-    @Test
-    void shouldMapConflictToConflict() {
-        ProblemDetail problem = handler.handleConflict(new ConflictException("Email is already in use."));
+    @ParameterizedTest
+    @MethodSource("apiExceptions")
+    void shouldMapApiExceptionToItsOwnStatusAndMessage(ApiException ex, HttpStatus expected) {
+        ProblemDetail problem = handler.handleApi(ex);
 
-        assertThat(problem.getStatus()).isEqualTo(HttpStatus.CONFLICT.value());
-        assertThat(problem.getDetail()).isEqualTo("Email is already in use.");
-    }
-
-    @Test
-    void shouldMapBusinessToBadRequest() {
-        ProblemDetail problem = handler.handleBusiness(new BusinessException("Invalid credentials."));
-
-        assertThat(problem.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST.value());
-        assertThat(problem.getDetail()).isEqualTo("Invalid credentials.");
+        assertThat(problem.getStatus()).isEqualTo(expected.value());
+        assertThat(problem.getDetail()).isEqualTo(ex.getMessage());
     }
 
     @Test
