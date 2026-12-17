@@ -1,7 +1,6 @@
 package br.api.universum.identity.user;
 
 import br.api.universum.identity.shared.CurrentUserId;
-
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;

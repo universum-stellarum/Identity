@@ -7,7 +7,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.Clock;
 
-/** Beans transversais, usados por mais de uma funcionalidade. */
+/**
+ * Beans transversais, usados por mais de uma funcionalidade.
+ */
 @Configuration
 class ApplicationConfig {
 
@@ -16,7 +18,9 @@ class ApplicationConfig {
         return Clock.systemUTC();
     }
 
-    /** BCrypt: as senhas são guardadas só como hash, e o login compara a senha digitada com ele. */
+    /**
+     * BCrypt: as senhas são guardadas só como hash, e o login compara a senha digitada com ele.
+     */
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();

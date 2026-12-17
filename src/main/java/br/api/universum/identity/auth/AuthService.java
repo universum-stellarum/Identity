@@ -9,7 +9,6 @@ import br.api.universum.identity.shared.exception.UserBlockedException;
 import br.api.universum.identity.shared.exception.UserNotFoundException;
 import br.api.universum.identity.user.User;
 import br.api.universum.identity.user.UserRepository;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -20,7 +19,9 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 
-/** Login, renovação (refresh) e logout. */
+/**
+ * Login, renovação (refresh) e logout.
+ */
 @Service
 public class AuthService {
 
@@ -151,7 +152,9 @@ public class AuthService {
         throw new InvalidCredentialsException();
     }
 
-    /** Emite o access token e grava um novo refresh token. Roda dentro da transação de quem chama. */
+    /**
+     * Emite o access token e grava um novo refresh token. Roda dentro da transação de quem chama.
+     */
     private TokenResponse openSession(User user) {
         AccessToken accessToken = accessTokens.issue(user);
         String refreshToken = refreshTokenGenerator.generate();

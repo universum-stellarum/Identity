@@ -1,7 +1,6 @@
 package br.api.universum.identity.key;
 
 import br.api.universum.identity.key.SigningKeyGenerator.GeneratedKeyPair;
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

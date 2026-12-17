@@ -7,7 +7,9 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 
-/** Hash SHA-256 em hex. Usado para guardar e localizar refresh tokens sem persistir o valor. */
+/**
+ * Hash SHA-256 em hex. Usado para guardar e localizar refresh tokens sem persistir o valor.
+ */
 @Component
 public class TokenHasher {
 

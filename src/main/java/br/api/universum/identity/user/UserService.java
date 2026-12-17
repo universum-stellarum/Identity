@@ -3,7 +3,6 @@ package br.api.universum.identity.user;
 import br.api.universum.identity.shared.exception.BusinessException;
 import br.api.universum.identity.shared.exception.EmailAlreadyInUseException;
 import br.api.universum.identity.shared.exception.UserNotFoundException;
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -14,12 +13,21 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.UUID;
 
-/** Cadastro, consulta, alteração e remoção de usuários. */
+/**
+ * Cadastro, consulta, alteração e remoção de usuários.
+ */
 @Service
 class UserService {
 
-    /** Campos pelos quais a listagem pode ser ordenada; os demais (ex.: password) ficam de fora. */
-    public static final List<String> SORTABLE_FIELDS = List.of("name", "email", "createdAt", "updatedAt");
+    /**
+     * Campos pelos quais a listagem pode ser ordenada; os demais (ex.: password) ficam de fora.
+     */
+    public static final List<String> SORTABLE_FIELDS = List.of(
+            "name",
+            "email",
+            "createdAt",
+            "updatedAt"
+    );
 
     private final UserRepository users;
     private final PasswordEncoder passwordEncoder;
@@ -29,7 +37,9 @@ class UserService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    /** Cadastra um usuário comum, com o papel padrão. */
+    /**
+     * Cadastra um usuário comum, com o papel padrão.
+     */
     @Transactional
     public UserResponse register(RegisterUserRequest request) {
         if (users.existsByEmail(request.email())) {
@@ -56,7 +66,9 @@ class UserService {
                 .map(UserResponse::from);
     }
 
-    /** Altera e-mail, nome e papéis (roles) de qualquer usuário. */
+    /**
+     * Altera e-mail, nome e papéis (roles) de qualquer usuário.
+     */
     @Transactional
     public UserResponse update(UUID id, UpdateUserRequest request) {
         User user = findUser(id);

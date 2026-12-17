@@ -1,7 +1,6 @@
 package br.api.universum.identity.security;
 
 import br.api.universum.identity.user.User;
-
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
@@ -19,7 +18,9 @@ import java.util.List;
 @Component
 public class AccessTokenIssuer {
 
-    /** Validade do access token: 15 minutos. */
+    /**
+     * Validade do access token: 15 minutos.
+     */
     public static final long EXPIRES_IN_SECONDS = 900;
 
     private final JwtEncoder jwtEncoder;
@@ -27,10 +28,12 @@ public class AccessTokenIssuer {
     private final String issuer;
     private final String audience;
 
-    public AccessTokenIssuer(JwtEncoder jwtEncoder,
-                             Clock clock,
-                             @Value("${app.jwt.issuer}") String issuer,
-                             @Value("${app.jwt.audience}") String audience) {
+    public AccessTokenIssuer(
+            JwtEncoder jwtEncoder,
+            Clock clock,
+            @Value("${app.jwt.issuer}") String issuer,
+            @Value("${app.jwt.audience}") String audience
+    ) {
         this.jwtEncoder = jwtEncoder;
         this.clock = clock;
         this.issuer = issuer;
@@ -52,13 +55,19 @@ public class AccessTokenIssuer {
                 .build();
 
         String token = jwtEncoder.encode(JwtEncoderParameters.from(claims)).getTokenValue();
-        return new AccessToken(token, EXPIRES_IN_SECONDS);
+        return new AccessToken(
+                token,
+                EXPIRES_IN_SECONDS
+        );
     }
 
     /**
      * @param value            o JWT assinado, pronto para ir no header {@code Authorization: Bearer}
      * @param expiresInSeconds quantos segundos o token vale a partir da emissão
      */
-    public record AccessToken(String value, long expiresInSeconds) {
+    public record AccessToken(
+            String value,
+            long expiresInSeconds
+    ) {
     }
 }

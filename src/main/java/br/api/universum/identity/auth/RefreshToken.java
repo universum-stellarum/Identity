@@ -1,7 +1,6 @@
 package br.api.universum.identity.auth;
 
 import br.api.universum.identity.shared.BaseEntity;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

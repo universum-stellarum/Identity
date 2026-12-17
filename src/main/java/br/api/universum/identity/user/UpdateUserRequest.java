@@ -15,5 +15,6 @@ public record UpdateUserRequest(
         String name,
 
         @NotBlank(message = "Roles are required.")
-        String roles) {
+        String roles
+) {
 }

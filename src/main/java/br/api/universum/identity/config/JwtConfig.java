@@ -2,7 +2,6 @@ package br.api.universum.identity.config;
 
 import br.api.universum.identity.key.SigningKey;
 import br.api.universum.identity.key.SigningKeyService;
-
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.JWKSet;
@@ -33,7 +32,9 @@ import java.util.Base64;
 @Configuration
 class JwtConfig {
 
-    /** A chave no formato JWK, com as duas metades. A pública é publicada pelo JWKS. */
+    /**
+     * A chave no formato JWK, com as duas metades. A pública é publicada pelo JWKS.
+     */
     @Bean
     public RSAKey signingKey(SigningKeyService signingKeys) {
         SigningKey stored = signingKeys.initialize();
@@ -55,13 +56,17 @@ class JwtConfig {
         }
     }
 
-    /** Assina com a chave privada e coloca o {@code kid} da chave no header do token. */
+    /**
+     * Assina com a chave privada e coloca o {@code kid} da chave no header do token.
+     */
     @Bean
     public JwtEncoder jwtEncoder(RSAKey signingKey) {
         return new NimbusJwtEncoder(new ImmutableJWKSet<>(new JWKSet(signingKey)));
     }
 
-    /** Valida assinatura, expiração e emissor ({@code iss}) dos tokens recebidos pelo identity. */
+    /**
+     * Valida assinatura, expiração e emissor ({@code iss}) dos tokens recebidos pelo identity.
+     */
     @Bean
     public JwtDecoder jwtDecoder(RSAKey signingKey, @Value("${app.jwt.issuer}") String issuer) {
         try {

@@ -1,7 +1,6 @@
 package br.api.universum.identity.key;
 
 import br.api.universum.identity.shared.BaseEntity;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;

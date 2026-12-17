@@ -4,7 +4,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;
 
-/** Armazena a chave que assina os access tokens (registro único, veja {@link SigningKey}). */
+/**
+ * Armazena a chave que assina os access tokens (registro único, veja {@link SigningKey}).
+ */
 public interface SigningKeyRepository extends JpaRepository<SigningKey, Integer> {
 
     /**

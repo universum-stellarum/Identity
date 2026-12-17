@@ -67,7 +67,9 @@ class SecurityConfig {
         return http.build();
     }
 
-    /** O CORS fica no gateway, que é o único ponto de entrada. */
+    /**
+     * O CORS fica no gateway, que é o único ponto de entrada.
+     */
     private HttpSecurity statelessApi(HttpSecurity http) {
         return http.csrf(AbstractHttpConfigurer::disable)
                 .cors(AbstractHttpConfigurer::disable)

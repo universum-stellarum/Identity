@@ -3,7 +3,6 @@ package br.api.universum.identity.shared;
 import br.api.universum.identity.shared.exception.BusinessException;
 import br.api.universum.identity.shared.exception.ConflictException;
 import br.api.universum.identity.shared.exception.ResourceNotFoundException;
-
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
