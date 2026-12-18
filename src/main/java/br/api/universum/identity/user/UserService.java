@@ -50,7 +50,9 @@ class UserService {
                 passwordEncoder.encode(request.password()),
                 request.name()
         );
-        return UserResponse.from(users.save(user));
+        return UserResponse.from(
+                users.save(user)
+        );
     }
 
     @Transactional(readOnly = true)
