@@ -1,21 +1,61 @@
-CREATE TABLE IF NOT EXISTS users (
-    id UUID PRIMARY KEY,
-    email VARCHAR(255) UNIQUE NOT NULL,
-    password VARCHAR(255) NOT NULL,
-    name VARCHAR(255) NOT NULL,
-    roles VARCHAR(255) NOT NULL,
-    failed_attempts INT NOT NULL DEFAULT 0,
+CREATE TABLE users (
+    id RAW(16) PRIMARY KEY,
+    email VARCHAR2(255 CHAR) UNIQUE NOT NULL,
+    password VARCHAR2(255 CHAR) NOT NULL,
+    name VARCHAR2(255 CHAR) NOT NULL,
+    roles VARCHAR2(255 CHAR) NOT NULL,
+    failed_attempts NUMBER(10) DEFAULT 0 NOT NULL,
     lock_expired_at TIMESTAMP WITH TIME ZONE,
     created_at TIMESTAMP WITH TIME ZONE NOT NULL,
     updated_at TIMESTAMP WITH TIME ZONE NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS refresh_tokens (
-    id UUID PRIMARY KEY,
-    token VARCHAR(255) UNIQUE NOT NULL,
-    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+CREATE TABLE refresh_tokens (
+    id RAW(16) PRIMARY KEY,
+    token_hash VARCHAR2(64 CHAR) UNIQUE NOT NULL,
+    user_id RAW(16) NOT NULL,
     expiry_date TIMESTAMP WITH TIME ZONE NOT NULL,
-    revoked BOOLEAN NOT NULL DEFAULT FALSE,
+    revoked BOOLEAN DEFAULT FALSE NOT NULL,
     created_at TIMESTAMP WITH TIME ZONE NOT NULL,
-    updated_at TIMESTAMP WITH TIME ZONE NOT NULL
+    updated_at TIMESTAMP WITH TIME ZONE NOT NULL,
+
+    CONSTRAINT fk_refresh_tokens_user
+        FOREIGN KEY (user_id)
+        REFERENCES users(id)
+        ON DELETE CASCADE
 );
+
+CREATE TABLE jwt_signing_key (
+    id NUMBER(10) PRIMARY KEY,
+    key_id RAW(16),
+    public_key CLOB,
+    private_key CLOB,
+    rotated_at TIMESTAMP WITH TIME ZONE,
+    created_at TIMESTAMP WITH TIME ZONE
+        DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE
+        DEFAULT CURRENT_TIMESTAMP NOT NULL,
+
+    CONSTRAINT chk_jwt_signing_key_id
+        CHECK (id = 1),
+
+    CONSTRAINT jwt_signing_key_complete
+        CHECK (
+            (
+                key_id IS NULL
+                AND public_key IS NULL
+                AND private_key IS NULL
+                AND rotated_at IS NULL
+            )
+            OR
+            (
+                key_id IS NOT NULL
+                AND public_key IS NOT NULL
+                AND private_key IS NOT NULL
+                AND rotated_at IS NOT NULL
+            )
+        )
+);
+
+INSERT INTO jwt_signing_key (id)
+VALUES (1);
