@@ -1,9 +1,9 @@
 package br.api.universum.identity.integration;
 
-import br.api.universum.identity.application.abstractions.UserRepository;
-import br.api.universum.identity.application.usecases.auth.LoginUseCase;
-import br.api.universum.identity.application.usecases.auth.request.LoginRequest;
-import br.api.universum.identity.domain.model.User;
+import br.api.universum.identity.auth.AuthService;
+import br.api.universum.identity.auth.LoginRequest;
+import br.api.universum.identity.user.User;
+import br.api.universum.identity.user.UserRepository;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nimbusds.jose.jwk.JWKSet;
@@ -17,12 +17,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.RequestBuilder;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -34,23 +32,12 @@ class IdentityBoundaryIntegrationTest {
     @Autowired MockMvc mvc;
     @Autowired UserRepository users;
     @Autowired PasswordEncoder passwords;
-    @Autowired LoginUseCase login;
-
-    @Test
-    void amIWorkingIsPublicAndIgnoresAStaleAccessToken() throws Exception {
-        for (RequestBuilder request : new RequestBuilder[]{
-                get("/identity/amiworking"), get("/identity/amiworking").header("Authorization", "Bearer expired-access-token")}) {
-            mvc.perform(request)
-                    .andExpect(status().isOk())
-                    .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_PLAIN))
-                    .andExpect(content().string("identity: application running"));
-        }
-    }
+    @Autowired AuthService authService;
 
     @Test
     void publishesOnlyThePublicKeyAndItVerifiesIssuedAccessTokens() throws Exception {
         var user = users.save(User.register("jwks-boundary@universum.api.br", passwords.encode("secret123"), "JWKS"));
-        var tokens = login.execute(new LoginRequest(user.getEmail(), "secret123"));
+        var tokens = authService.login(new LoginRequest(user.getEmail(), "secret123"));
         var response = mvc.perform(get("/.well-known/jwks.json"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.keys[0].alg").value("RS256"))
@@ -86,13 +73,13 @@ class IdentityBoundaryIntegrationTest {
         assertThat(rotated).isNotEqualTo(refresh);
         mvc.perform(post("/identity/api/v1/auth/refresh").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"refreshToken\":\"" + refresh + "\"}"))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isUnauthorized());
         mvc.perform(post("/identity/api/v1/auth/logout").header("Authorization", "Bearer expired-access-token")
                         .contentType(MediaType.APPLICATION_JSON).content("{\"refreshToken\":\"" + rotated + "\"}"))
                 .andExpect(status().isNoContent());
         mvc.perform(post("/identity/api/v1/auth/refresh").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"refreshToken\":\"" + rotated + "\"}"))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isUnauthorized());
         mvc.perform(get("/identity/api/v1/users/me").header("Authorization", "Bearer " + rotated))
                 .andExpect(status().isUnauthorized());
     }

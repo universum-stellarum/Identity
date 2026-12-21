@@ -25,49 +25,37 @@ login, renovação e logout.
 
 ## Arquitetura
 
-Três camadas, com as dependências sempre apontando para dentro:
+Organização por funcionalidade: cada assunto tem um pacote com o controller, o service, a entidade,
+o repositório, os requests e os responses.
 
 ```
-infrastructure ──► application ──► domain
+auth/       login, refresh e logout, refresh tokens (geração e hash)
+user/       cadastro, consulta, alteração e remoção de usuários
+key/        chave de assinatura: geração na primeira subida e JWKS
+security/   emissão do access token
+config/     configuração do Spring: segurança HTTP, JWT, Clock, PasswordEncoder, auditoria,
+            OpenAPI e o resolver de @CurrentUserId
+shared/     o que não é de uma funcionalidade: exceções, tratamento de erros,
+            e a anotação @CurrentUserId
 ```
 
-```
-domain/
-  model/            User, RefreshToken, SigningKey: entidades JPA (Lombok, Hibernate, auditoria)
-  exception/        exceções de negócio
-application/
-  abstractions/     interfaces que a aplicação precisa (UserRepository, AccessTokenIssuer, TokenHasher...)
-  usecases/
-    auth/           login, refresh e logout
-    users/          cadastro, consulta, alteração e remoção de usuários
-    keys/           geração da chave de assinatura na primeira subida
-      request/      entrada dos casos de uso do assunto (com Bean Validation)
-      response/     saída dos casos de uso do assunto
-infrastructure/
-  endpoints/        controllers REST
-  web/              tratamento de erros, usuário autenticado (@CurrentUserId), OpenAPI
-  persistence/      repositórios Spring Data (JpaUserRepository...), que implementam as abstrações
-  security/         segurança HTTP, JWT, chaves RSA, SHA-256 e geração dos refresh tokens
-  config/           Clock, PasswordEncoder e auditoria JPA
-```
-
-- **Casos de uso:** uma classe por caso, `@Service` com `@Transactional` e um método `execute`. Os
-  controllers chamam os casos de uso diretamente e usam os requests e responses deles como corpo
-  HTTP, sem DTOs intermediários.
+- **Services:** `AuthService`, `UserService` e `SigningKeyService`, com um método `@Transactional` por
+  operação. Os controllers chamam os services e usam os requests e responses como corpo HTTP, sem
+  DTOs intermediários.
 - **Validação:** os requests carregam Bean Validation (`@NotBlank`, `@Email`, `@Size`) e os
   controllers usam `@Valid`; erros viram 400 com o mapa `errors`. As entidades ainda verificam os
   próprios invariantes como última linha de defesa.
-- **Transações:** login e refresh usam `noRollbackFor = BusinessException.class`, para que a tentativa
+- **Erros:** as exceções esperadas estendem `ApiException`, que carrega o status HTTP; o
+  `GlobalExceptionHandler` responde com esse status e a mensagem em `ProblemDetail`. Credenciais ou
+  refresh token inválidos dão 401, conta bloqueada dá 423, e-mail repetido 409, usuário inexistente 404
+  e ordenação por campo não liberado 400.
+- **Transações:** login e refresh usam `noRollbackFor = ApiException.class`, para que a tentativa
   falha e a revogação das sessões em caso de reuso sejam gravadas mesmo com a exceção.
-- **Nomes:** a interface fica com o nome limpo e a implementação leva a tecnologia
-  (`UserRepository` ← `JpaUserRepository`, `TokenHasher` ← `Sha256TokenHasher`), como no padrão do
-  Java (`List` ← `ArrayList`).
-- **Repositórios:** os repositórios Spring Data estendem as abstrações e as implementam diretamente:
-  `findById`, `findAll(Pageable)`, `save`, `delete` e as consultas derivadas do nome são gerados pelo
-  Spring; bloqueios e queries explícitas são redeclarados no repositório.
-- **Regras de arquitetura:** o `ArchitectureTest` (ArchUnit) quebra o build se a aplicação depender da
-  infraestrutura ou de tecnologias dela (web, JPA, JWT), ou se um controller usar repositórios ou
-  entidades em vez dos casos de uso.
+- **Repositórios:** interfaces que estendem `JpaRepository`; bloqueios e queries explícitas são
+  declarados nelas.
+- **Regras de arquitetura:** o `ArchitectureTest` (ArchUnit) quebra o build se houver ciclo entre
+  pacotes, se `shared` depender de uma funcionalidade, ou se um controller usar repositórios ou
+  entidades.
 
 ## Endpoints
 
