@@ -3,7 +3,7 @@ name: universum-identity-${APP_ENV}
 services:
   identity:
     build: .
-    restart: "on-failure:3"
+    restart: on-failure:3
     init: true
     cpus: 1.0
 
