@@ -1,4 +1,4 @@
-CREATE TABLE users (
+CREATE TABLE IDENTITY_APP.users (
     id RAW(16) PRIMARY KEY,
     email VARCHAR2(255 CHAR) UNIQUE NOT NULL,
     password VARCHAR2(255 CHAR) NOT NULL,
@@ -10,7 +10,7 @@ CREATE TABLE users (
     updated_at TIMESTAMP WITH TIME ZONE NOT NULL
 );
 
-CREATE TABLE refresh_tokens (
+CREATE TABLE IDENTITY_APP.refresh_tokens (
     id RAW(16) PRIMARY KEY,
     token_hash VARCHAR2(64 CHAR) UNIQUE NOT NULL,
     user_id RAW(16) NOT NULL,
@@ -21,11 +21,11 @@ CREATE TABLE refresh_tokens (
 
     CONSTRAINT fk_refresh_tokens_user
         FOREIGN KEY (user_id)
-        REFERENCES users(id)
+        REFERENCES IDENTITY_APP.users(id)
         ON DELETE CASCADE
 );
 
-CREATE TABLE jwt_signing_key (
+CREATE TABLE IDENTITY_APP.jwt_signing_key (
     id NUMBER(10) PRIMARY KEY,
     key_id RAW(16),
     public_key CLOB,
@@ -57,5 +57,5 @@ CREATE TABLE jwt_signing_key (
         )
 );
 
-INSERT INTO jwt_signing_key (id)
+INSERT INTO IDENTITY_APP.jwt_signing_key (id)
 VALUES (1);

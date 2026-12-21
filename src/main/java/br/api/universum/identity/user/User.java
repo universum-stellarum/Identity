@@ -18,7 +18,7 @@ import java.util.UUID;
 
 @Entity
 @EntityListeners(AuditingEntityListener.class)
-@Table(name = "users")
+@Table(name = "users", schema = "IDENTITY_APP")
 public class User {
 
     public static final String DEFAULT_ROLE = "ROLE_USER";

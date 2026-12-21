@@ -1,10 +1,6 @@
 package br.api.universum.identity.key;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EntityListeners;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -23,7 +19,7 @@ import java.util.UUID;
  */
 @Entity
 @EntityListeners(AuditingEntityListener.class)
-@Table(name = "jwt_signing_key")
+@Table(name = "jwt_signing_key", schema = "IDENTITY_APP")
 public class SigningKey {
 
     public static final String ALGORITHM = "RS256";
@@ -35,10 +31,12 @@ public class SigningKey {
     @Column(name = "key_id")
     private UUID keyId;
 
-    @Column(name = "public_key", columnDefinition = "TEXT")
+    @Lob
+    @Column(name = "public_key")
     private String publicKey;
 
-    @Column(name = "private_key", columnDefinition = "TEXT")
+    @Lob
+    @Column(name = "private_key")
     private String privateKey;
 
     @Column(name = "rotated_at")
@@ -86,7 +84,7 @@ public class SigningKey {
     }
 
     /**
-     * Grava o primeiro par de chaves, todo de uma vez. Com entrada inválida, nada muda.
+     * Grava o primeiro par de chaves, to do de uma vez. Com entrada inválida, nada muda.
      *
      * @throws IllegalStateException se a chave já foi gerada: ela nunca é substituída
      */

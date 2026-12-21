@@ -22,7 +22,7 @@ import java.util.UUID;
  */
 @Entity
 @EntityListeners(AuditingEntityListener.class)
-@Table(name = "refresh_tokens")
+@Table(name = "refresh_tokens", schema = "IDENTITY_APP")
 public class RefreshToken {
 
     /**
