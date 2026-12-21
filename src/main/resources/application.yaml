@@ -7,7 +7,7 @@ spring:
 
   config:
     import:
-      - "configserver:http://config-server.service.internal"
+      - "configserver:${CONFIG_SERVER_URL}"
   cloud:
     config:
       profile: ${spring.profiles.active}
