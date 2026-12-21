@@ -28,8 +28,8 @@ CREATE TABLE IDENTITY_APP.refresh_tokens (
 CREATE TABLE IDENTITY_APP.jwt_signing_key (
     id NUMBER(10) PRIMARY KEY,
     key_id RAW(16),
-    public_key CLOB,
-    private_key CLOB,
+    public_key VARCHAR2(1024 CHAR),
+    private_key VARCHAR2(4000 CHAR),
     rotated_at TIMESTAMP WITH TIME ZONE,
     created_at TIMESTAMP WITH TIME ZONE
         DEFAULT CURRENT_TIMESTAMP NOT NULL,

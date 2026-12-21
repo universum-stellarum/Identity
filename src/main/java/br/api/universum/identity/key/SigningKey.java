@@ -31,12 +31,10 @@ public class SigningKey {
     @Column(name = "key_id")
     private UUID keyId;
 
-    @Lob
-    @Column(name = "public_key")
+    @Column(name = "public_key", length = 1024)
     private String publicKey;
 
-    @Lob
-    @Column(name = "private_key")
+    @Column(name = "private_key", length = 4000)
     private String privateKey;
 
     @Column(name = "rotated_at")
