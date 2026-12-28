@@ -27,8 +27,10 @@ class AuthController {
 
     @PostMapping("/logout")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @Operation(summary = "Faz logout",
-            description = "Revoga o refresh token informado. Idempotente; o access token expira sozinho.")
+    @Operation(
+            summary = "Faz logout",
+            description = "Revoga o refresh token informado. Idempotente; o access token expira sozinho."
+    )
     public void logout(@Valid @RequestBody RefreshTokenRequest request) {
         auth.logout(request);
     }

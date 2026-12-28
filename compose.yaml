@@ -24,7 +24,7 @@ services:
     networks:
       services:
         aliases:
-          - identity
+          - identity-${APP_ENV}
       database: {}
 
     read_only: true

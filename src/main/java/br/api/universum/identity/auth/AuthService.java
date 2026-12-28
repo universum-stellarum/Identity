@@ -81,13 +81,14 @@ public class AuthService {
         if (current.isRevoked()) {
             // Um refresh token já rotacionado voltou a ser apresentado: provável roubo.
             // Encerra todas as sessões do usuário, e o cliente precisa fazer login de novo.
-            log.warn("[REFRESH] Reuso de refresh token revogado. Sessões do usuário {} encerradas",
-                    current.getUserId());
+            log.warn("[REFRESH] Reuso de refresh token revogado. Sessões do usuário {} encerradas",current.getUserId());
+
             refreshTokens.revokeAllByUserId(current.getUserId());
             throw new InvalidRefreshTokenException();
         }
 
         Instant now = clock.instant();
+
         if (current.isExpired(now)) {
             throw new InvalidRefreshTokenException();
         }
@@ -95,6 +96,7 @@ public class AuthService {
         User user = users.findById(current.getUserId()).orElseThrow(InvalidRefreshTokenException::new);
 
         current.revoke();
+
         refreshTokens.save(current);
 
         if (user.isLocked(now)) {
@@ -167,6 +169,10 @@ public class AuthService {
                 REFRESH_TOKEN_VALIDITY
         ));
 
-        return TokenResponse.bearer(accessToken.value(), refreshToken, accessToken.expiresInSeconds());
+        return TokenResponse.bearer(
+                accessToken.value(),
+                refreshToken,
+                accessToken.expiresInSeconds()
+        );
     }
 }
